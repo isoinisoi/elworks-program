@@ -1,0 +1,31 @@
+{
+  "fx": "USD",
+  "glassAlpha": 0.68,
+  "onlyOwnedInRank": false,
+  "githubRepo": "isoinisoi/elworks-program",
+  "ownedMap": {
+    "zcre": true,
+    "gentri": true,
+    "dropshot": true,
+    "xbrush": true,
+    "morphic": true,
+    "dreamina": true,
+    "higgsfield": true,
+    "newtake": true
+  },
+  "planIdxMap": {
+    "zcre": 0,
+    "gentri": 0,
+    "dropshot": 0,
+    "xbrush": 0,
+    "morphic": 0,
+    "dreamina": 0,
+    "higgsfield": 0,
+    "newtake": 0
+  },
+  "manualBalances": {},
+  "liveBalances": {},
+  "apiKeys": {},
+  "connectors": {},
+  "customPlatforms": []
+}

@@ -1,0 +1,12 @@
+# User-local runtime state & credentials (never commit personal balances or API keys)
+1_widget_config.json
+*.local.json
+
+# Python / PyInstaller build artifacts
+__pycache__/
+*.py[cod]
+build/
+dist/
+work/
+*.spec
+.venv/
