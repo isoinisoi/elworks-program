@@ -6,7 +6,7 @@
 
 <a id="english"></a>
 
-## EL fair — 9:16 Translucent AI Video Credit & Fair Rate Widget (Windows 11 & macOS · MIT)
+## EL fair — 9:16 Translucent AI Video Credit & Fair Rate Widget (Windows 11 & macOS · Free / No Commercial Sale)
 
 `EL fair` is a lightweight Windows 11 & macOS translucent glass desktop widget that compares **real per-clip costs across 34+ AI video models** (`Seedance 2.6`, `Kling 4.5 Preview`, `HappyWAN Prime`, `PixVerse V7`, `Runway Gen-4`, `Luma Ray 2`, `Vidu Q3`, `Sora 2`, `Veo 3.1`, plus unlimited custom models) and values your remaining credits using **undiscounted monthly regular 1-credit rates** — showing **only the platforms you actually use**.
 
@@ -38,15 +38,15 @@ Following [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md), your agent au
 
 ### Standalone App Quick Start (No Python Required)
 
-- **Windows 11**: Download and run **`EL_fair_v1.0.exe`** from **Releases** (if Windows SmartScreen appears on unsigned open-source binaries, click **`More info` → `Run anyway`**).
-- **macOS (Apple Silicon)**: Download **`EL_fair_v1.0_macOS.dmg`** from **Releases**, drag **`EL fair.app`** to **`Applications`**, and on first launch **Right-Click → Open** (or run `xattr -cr "/Applications/EL fair.app"` if macOS Gatekeeper blocks unsigned open-source apps).
+- **Windows 11**: Download and run **`EL_fair_v1.1.exe`** from **Releases** (if Windows SmartScreen appears on unsigned open-source binaries, click **`More info` → `Run anyway`**).
+- **macOS (Apple Silicon)**: Download **`EL_fair_v1.1_macOS.dmg`** from **Releases**, drag **`EL fair.app`** to **`Applications`**, and on first launch **Right-Click → Open** (or run `xattr -cr "/Applications/EL fair.app"` if macOS Gatekeeper blocks unsigned open-source apps).
 - Click **`[+ Add / Manage Sites]`** to toggle the platforms you use or register a custom site.
 
 ---
 
 <a id="한국어"></a>
 
-## EL fair — 9:16 반투명 AI 영상 생성 공정 단가 & 실시간 크레딧 현황판 (Windows 11 · macOS · MIT)
+## EL fair — 9:16 반투명 AI 영상 생성 공정 단가 & 실시간 크레딧 현황판 (Windows 11 · macOS · 무료 / 상업적 판매 금지)
 
 `EL fair`는 연간 선결제·얼리버드·한시 특가로 왜곡된 단가가 아니라 **할인 없는 월간 정가 1크레딧 단가**를 기준으로, **내가 실제 가입한 영상 생성 사이트들끼리만** **34종+ 최신 영상 모델**의 1컷 실비용과 보유 크레딧 가치를 실시간 비교해 주는 데스크톱 반투명 위젯입니다.
 
@@ -84,14 +84,18 @@ python setup_agent.py add-platform --id fal --name "fal.ai" --url "https://fal.a
 
 ### 단독 실행 파일 빠른 시작 (Python 설치 불필요)
 
-- **Windows 11**: **Releases**에서 **`EL_fair_v1.0.exe`** 다운로드 후 실행 (미서명 오픈소스 SmartScreen 경고 시 **`추가 정보` → `실행`**).
-- **macOS (Apple Silicon)**: **Releases**에서 **`EL_fair_v1.0_macOS.dmg`** 다운로드 → **`EL fair.app`**을 **`응용 프로그램(Applications)`** 폴더로 드래그 → 최초 실행 시 **우클릭 → 열기** (또는 터미널에서 `xattr -cr "/Applications/EL fair.app"`).
+- **Windows 11**: **Releases**에서 **`EL_fair_v1.1.exe`** 다운로드 후 실행 (미서명 오픈소스 SmartScreen 경고 시 **`추가 정보` → `실행`**).
+- **macOS (Apple Silicon)**: **Releases**에서 **`EL_fair_v1.1_macOS.dmg`** 다운로드 → **`EL fair.app`**을 **`응용 프로그램(Applications)`** 폴더로 드래그 → 최초 실행 시 **우클릭 → 열기** (또는 터미널에서 `xattr -cr "/Applications/EL fair.app"`).
 
 ### 프라이버시 & 자동 업데이트 안내
 
 - 모든 잔액·설정·암호화 세션은 사용자 PC 로컬(Windows `%LOCALAPPDATA%\EL_fair\` · macOS `~/Library/Application Support/EL_fair/`)에만 보관되며 외부 수집 서버로 전송되지 않습니다.
 - 배포 저장소(`githubRepo` 또는 `updateSourceUrl`)가 지정된 경우 릴리즈 파일명 변경을 감지해 업데이트 창을 띄우며, 사용자가 승인했을 때만 교체합니다.
 
-## License
+## License — Free for Personal Use · NO COMMERCIAL SALE (상업적 판매 금지)
 
-Released under the [MIT License](./LICENSE).
+Released under the [EL works Free Non-Commercial Software License](./LICENSE).
+
+- **Allowed**: Free download, personal/creator use, modification, and free redistribution with attribution.
+- **Strictly Prohibited**: **Commercial sale, resale, paid bundling (paid courses/packages/subscriptions), or commercial redistribution** of this software (original or modified, source or binaries) is strictly prohibited without prior written permission from EL works / ISOI.
+- **상업적 판매·유료 재배포 금지**: 본 프로그램(원본·수정본·소스·실행 파일 일체)을 유료로 판매·재판매하거나, 유료 강의·패키지·구독 상품에 끼워 파는 행위는 엄격히 금지합니다.
