@@ -1905,6 +1905,80 @@
       color: var(--accent);
     }
 
+    .cpp-view-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 6px 10px 0;
+      flex-shrink: 0;
+    }
+    .cpp-view-tab {
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background-color: rgba(14, 19, 28, 0.58);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cpp-view-tab[aria-pressed="true"] {
+      border-color: var(--accent-border);
+      background-color: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .cpp-overview-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--hairline);
+      background-color: rgba(12, 18, 27, 0.55);
+      flex-shrink: 0;
+    }
+    .cpp-overview-box.visible {
+      display: flex;
+    }
+    .cpp-prog-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background-color: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+    }
+    .cpp-prog-fill {
+      height: 100%;
+      background-color: var(--accent);
+      border-radius: 99px;
+      transition: width 180ms ease;
+    }
+    .cpp-plat-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .cpp-plat-stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline);
+      font-size: 9.8px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .cpp-sec-divider {
+      font-size: 9.8px;
+      font-weight: 800;
+      color: var(--ink-3);
+      padding: 6px 2px 2px;
+      letter-spacing: 0.01em;
+    }
+
     .cpp-filter-strip {
       display: flex;
       align-items: center;
@@ -2391,6 +2465,11 @@
           </div>
           <button type="button" class="cpp-ribbon-close" id="btnCloseCppSide" title="CPP 모드 닫기">×</button>
         </div>
+        <div class="cpp-view-tabs" role="group" aria-label="CPP 숙제 보기 전환">
+          <button type="button" class="cpp-view-tab" id="btnCppTabTodo" aria-pressed="true">할 일 (0)</button>
+          <button type="button" class="cpp-view-tab" id="btnCppTabOverview" aria-pressed="false">전체 현황 (0)</button>
+        </div>
+        <div class="cpp-overview-box" id="cppOverviewBox"></div>
         <div class="cpp-filter-strip" id="cppFilterStrip" role="group" aria-label="CPP 플랫폼 필터"></div>
         <div class="cpp-hw-list" id="cppHomeworkList"></div>
         <div class="cpp-add-form">
@@ -3788,7 +3867,8 @@
       cppMode: false,
       cppPlatforms: {},
       cppHomeworks: [],
-      cppFilterPid: "all"
+      cppFilterPid: "all",
+      cppView: "todo"
     };
 
     /* ============================================================
@@ -5405,8 +5485,48 @@
 
       const allHws = Array.isArray(state.cppHomeworks) ? state.cppHomeworks : [];
       const doneTotal = allHws.filter(h => h.done).length;
+      const todoTotal = allHws.length - doneTotal;
       const badge = document.getElementById("cppProgressBadge");
       if (badge) badge.textContent = `${doneTotal}/${allHws.length}`;
+
+      const tabTodo = document.getElementById("btnCppTabTodo");
+      const tabOv = document.getElementById("btnCppTabOverview");
+      if (tabTodo) {
+        tabTodo.setAttribute("aria-pressed", state.cppView === "todo" ? "true" : "false");
+        tabTodo.textContent = isEn() ? `To-Do (${todoTotal})` : `할 일 (${todoTotal})`;
+      }
+      if (tabOv) {
+        tabOv.setAttribute("aria-pressed", state.cppView === "overview" ? "true" : "false");
+        tabOv.textContent = isEn() ? `Overview (${allHws.length})` : `전체 현황 (${allHws.length})`;
+      }
+
+      const ovBox = document.getElementById("cppOverviewBox");
+      if (ovBox) {
+        ovBox.classList.toggle("visible", state.cppView === "overview");
+        if (state.cppView === "overview") {
+          const pct = allHws.length > 0 ? Math.round((doneTotal / allHws.length) * 100) : 0;
+          const platKeys = Array.from(new Set([...cppPids, ...allHws.map(h => h.platformId || "general")]));
+          const chipsHtml = platKeys.map(pid => {
+            const p = PLATFORMS.find(x => x.id === pid);
+            const pColor = p ? p.color : "#36e2cf";
+            const pLabel = p ? trShortPlatformName(p) : t("공통", "General");
+            const sub = allHws.filter(h => (h.platformId || "general") === pid);
+            if (sub.length === 0 && !cppPids.includes(pid)) return "";
+            const subDone = sub.filter(h => h.done).length;
+            const allClear = sub.length > 0 && subDone === sub.length;
+            return `<span class="cpp-plat-stat-chip num" style="${allClear ? "border-color:rgba(74,222,128,0.45); color:var(--free);" : ""}"><span class="p-dot" style="background-color:${pColor};"></span>${pLabel} ${subDone}/${sub.length}</span>`;
+          }).join("");
+
+          ovBox.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; font-size:10.5px; font-weight:700;" class="num">
+              <span style="color:var(--ink-1);">${isEn() ? `Progress ${pct}%` : `전체 진행률 ${pct}%`}</span>
+              <span style="color:var(--ink-2);">${isEn() ? `Done ${doneTotal} · Left ${todoTotal}` : `완료 ${doneTotal} · 남음 ${todoTotal}`}</span>
+            </div>
+            <div class="cpp-prog-track"><div class="cpp-prog-fill" style="width:${pct}%;"></div></div>
+            <div class="cpp-plat-stats">${chipsHtml}</div>
+          `;
+        }
+      }
 
       const fStrip = document.getElementById("cppFilterStrip");
       if (fStrip) {
@@ -5423,12 +5543,15 @@
           });
           fStrip.appendChild(b);
         };
-        mkPill("all", isEn() ? `All (${allHws.length})` : `전체 (${allHws.length})`);
+        const scopeCnt = state.cppView === "todo" ? todoTotal : allHws.length;
+        mkPill("all", isEn() ? `All (${scopeCnt})` : `전체 (${scopeCnt})`);
         cppPids.forEach(pid => {
           const p = PLATFORMS.find(x => x.id === pid);
           if (!p) return;
-          const remain = allHws.filter(h => h.platformId === pid && !h.done).length;
-          mkPill(pid, `${trShortPlatformName(p)}${remain > 0 ? ` · ${remain}` : ""}`);
+          const cnt = state.cppView === "todo"
+            ? allHws.filter(h => h.platformId === pid && !h.done).length
+            : allHws.filter(h => h.platformId === pid).length;
+          mkPill(pid, `${trShortPlatformName(p)}${cnt > 0 ? ` · ${cnt}` : ""}`);
         });
       }
 
@@ -5436,20 +5559,11 @@
       if (!listEl) return;
       listEl.innerHTML = "";
 
-      const visible = allHws.filter(h => state.cppFilterPid === "all" || h.platformId === state.cppFilterPid);
-      if (visible.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty-owned-hint";
-        empty.style.margin = "8px 0";
-        empty.innerHTML = isEn()
-          ? `No CPP tasks yet.<br/>Add one below or tell your AI agent:<br/><strong style="color:var(--accent);">"Add a CPP task for ZCRE"</strong>`
-          : `등록된 CPP 숙제가 없습니다.<br/>아래에서 직접 추가하거나 AI에게<br/><strong style="color:var(--accent);">"지크 CPP 숙제 추가해줘"</strong>라고 말해보세요.`;
-        listEl.appendChild(empty);
-        return;
-      }
+      const byPlatform = allHws.filter(h => state.cppFilterPid === "all" || h.platformId === state.cppFilterPid);
+      const pendingItems = byPlatform.filter(h => !h.done);
+      const doneItems = byPlatform.filter(h => h.done);
 
-      const ordered = [...visible].sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)));
-      ordered.forEach(hw => {
+      const renderHwRow = (hw) => {
         const p = PLATFORMS.find(x => x.id === hw.platformId);
         const pColor = p ? p.color : "#36e2cf";
         const pLabel = p ? trShortPlatformName(p) : t("공통", "General");
@@ -5462,6 +5576,7 @@
         chk.setAttribute("aria-label", hw.title);
         chk.addEventListener("change", () => {
           hw.done = chk.checked;
+          hw.doneAt = hw.done ? new Date().toISOString() : "";
           persistDesktopState();
           renderCppPanel();
         });
@@ -5513,8 +5628,49 @@
         row.appendChild(chk);
         row.appendChild(body);
         row.appendChild(delBtn);
-        listEl.appendChild(row);
-      });
+        return row;
+      };
+
+      if (state.cppView === "todo") {
+        if (pendingItems.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-owned-hint";
+          empty.style.margin = "8px 0";
+          empty.innerHTML = doneItems.length > 0
+            ? (isEn()
+                ? `<strong style="color:var(--free);">All caught up!</strong> (${doneItems.length} completed)<br/>Switch to <strong>Overview</strong> to review completed tasks.`
+                : `<strong style="color:var(--free);">남은 숙제를 모두 완료했습니다!</strong> (완료 ${doneItems.length}건)<br/><strong>[전체 현황]</strong> 탭에서 완료 내역을 확인할 수 있어요.`)
+            : (isEn()
+                ? `No pending CPP tasks.<br/>Add one below or tell your AI agent:<br/><strong style="color:var(--accent);">"Add a CPP task for ZCRE"</strong>`
+                : `남은 CPP 숙제가 없습니다.<br/>아래에서 직접 추가하거나 AI에게<br/><strong style="color:var(--accent);">"지크 CPP 숙제 추가해줘"</strong>라고 말해보세요.`);
+          listEl.appendChild(empty);
+          return;
+        }
+        pendingItems.forEach(hw => listEl.appendChild(renderHwRow(hw)));
+      } else {
+        if (byPlatform.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-owned-hint";
+          empty.style.margin = "8px 0";
+          empty.innerHTML = isEn() ? `No CPP tasks recorded yet.` : `아직 등록된 CPP 숙제가 없습니다.`;
+          listEl.appendChild(empty);
+          return;
+        }
+        if (pendingItems.length > 0) {
+          const h1 = document.createElement("div");
+          h1.className = "cpp-sec-divider";
+          h1.textContent = isEn() ? `PENDING (${pendingItems.length})` : `남은 숙제 (${pendingItems.length})`;
+          listEl.appendChild(h1);
+          pendingItems.forEach(hw => listEl.appendChild(renderHwRow(hw)));
+        }
+        if (doneItems.length > 0) {
+          const h2 = document.createElement("div");
+          h2.className = "cpp-sec-divider";
+          h2.textContent = isEn() ? `COMPLETED (${doneItems.length})` : `완료된 숙제 (${doneItems.length})`;
+          listEl.appendChild(h2);
+          doneItems.forEach(hw => listEl.appendChild(renderHwRow(hw)));
+        }
+      }
     }
 
     function renderAll(animate = false) {
@@ -5935,6 +6091,14 @@
 
     document.getElementById("btnCloseCppMode").addEventListener("click", () => toggleCppMode(false));
     document.getElementById("btnCloseCppSide").addEventListener("click", () => toggleCppMode(false));
+    document.getElementById("btnCppTabTodo").addEventListener("click", () => {
+      state.cppView = "todo";
+      renderCppPanel();
+    });
+    document.getElementById("btnCppTabOverview").addEventListener("click", () => {
+      state.cppView = "overview";
+      renderCppPanel();
+    });
     document.getElementById("btnAddCppHw").addEventListener("click", () => {
       const pid = document.getElementById("selCppPlatform").value || "general";
       const titleIn = document.getElementById("inCppTitle");
