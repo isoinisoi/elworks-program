@@ -1771,6 +1771,284 @@
       cursor: default;
     }
 
+    .widget-layout-row {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .widget-main-col {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .widget-shell.cpp-dock-open {
+      max-width: 694px;
+    }
+
+    .widget-shell.cpp-dock-open .widget-main-col {
+      width: 414px;
+      flex: 0 0 414px;
+    }
+
+    .cpp-mode-ribbon {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background-color: rgba(54, 226, 207, 0.13);
+      border: 1px solid rgba(54, 226, 207, 0.38);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      text-shadow: var(--ink-etch);
+    }
+    .cpp-mode-ribbon.visible {
+      display: flex;
+    }
+    .cpp-ribbon-close {
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      background-color: rgba(15, 20, 29, 0.72);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cpp-ribbon-close:hover {
+      color: var(--ink-1);
+      border-color: var(--accent-border);
+    }
+
+    .cpp-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background-color: rgba(12, 17, 25, 0.72);
+      color: var(--ink-2);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .cpp-check-label.checked {
+      border-color: var(--accent-border);
+      background-color: rgba(54, 226, 207, 0.20);
+      color: var(--accent);
+    }
+    .cpp-check-label input[type="checkbox"] {
+      width: 10px;
+      height: 10px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .cpp-side-panel {
+      display: none;
+      width: 280px;
+      flex: 1 0 260px;
+      border-left: 1px solid var(--hairline-strong);
+      background-color: rgba(8, 12, 18, calc(var(--band-alpha) + 0.14));
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .widget-shell.cpp-dock-open .cpp-side-panel {
+      display: flex;
+    }
+
+    .cpp-side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 11px 8px;
+      border-bottom: 1px solid var(--hairline);
+      flex-shrink: 0;
+    }
+    .cpp-side-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-1);
+      letter-spacing: -0.01em;
+      text-shadow: var(--ink-etch);
+    }
+    .cpp-side-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background-color: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .cpp-filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--hairline);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .cpp-filter-pill {
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 99px;
+      border: 1px solid var(--hairline-strong);
+      background-color: rgba(15, 21, 31, 0.65);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cpp-filter-pill[aria-pressed="true"] {
+      border-color: var(--accent-border);
+      background-color: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .cpp-hw-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cpp-hw-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--hairline);
+      background-color: rgba(15, 20, 30, 0.45);
+      border-radius: 6px;
+    }
+    .cpp-hw-row.is-done {
+      opacity: 0.62;
+    }
+    .cpp-hw-row input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 2px 0 0 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cpp-hw-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .cpp-hw-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-1);
+      line-height: 1.35;
+      word-break: break-word;
+      text-shadow: var(--ink-etch);
+    }
+    .cpp-hw-row.is-done .cpp-hw-title {
+      text-decoration: line-through;
+      color: var(--ink-3);
+    }
+    .cpp-hw-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 3px;
+      font-size: 9.8px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+    .cpp-hw-ai-tag {
+      font-size: 8.8px;
+      font-weight: 800;
+      padding: 0 4px;
+      border-radius: 3px;
+      background-color: rgba(54, 226, 207, 0.16);
+      color: var(--accent);
+    }
+    .cpp-hw-del {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cpp-hw-del:hover {
+      color: var(--danger);
+      background-color: rgba(248, 113, 113, 0.14);
+    }
+
+    .cpp-add-form {
+      border-top: 1px solid var(--hairline-strong);
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background-color: rgba(9, 13, 20, 0.72);
+      flex-shrink: 0;
+    }
+    .cpp-add-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .cpp-add-form .w-input,
+    .cpp-add-form .w-select {
+      height: 26px;
+      font-size: 11px;
+      padding: 0 7px;
+    }
+    .cpp-add-btn {
+      height: 27px;
+      border-radius: 6px;
+      border: 0;
+      background-color: var(--accent);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cpp-add-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation: none !important;
@@ -1794,6 +2072,8 @@
       <div class="resize-edge edge-tr desktop-only" data-hit="14"></div>
       <div class="resize-edge edge-bl desktop-only" data-hit="16"></div>
 
+      <div class="widget-layout-row">
+      <div class="widget-main-col">
       <header class="w-titlebar" id="titleDragBar">
         <div class="w-brand">
           <span class="live-dot" aria-hidden="true"></span>
@@ -1848,6 +2128,11 @@
           <button type="button" class="w-tab" role="tab" data-tab="models" aria-selected="false">모델별 단가</button>
           <button type="button" class="w-tab" role="tab" data-tab="credits" aria-selected="false">잔액 · 요금제</button>
         </nav>
+
+        <div class="cpp-mode-ribbon" id="cppModeRibbon">
+          <span id="cppRibbonText">CPP 모드 · 사이트의 CPP 체크박스를 켜면 옆에 숙제 창이 붙습니다</span>
+          <button type="button" class="cpp-ribbon-close" id="btnCloseCppMode">닫기</button>
+        </div>
       </section>
 
       <!-- ============================================================
@@ -2093,6 +2378,31 @@
           <line x1="4" y1="11" x2="11" y2="4"/><line x1="8" y1="11" x2="11" y2="8"/>
         </svg>
       </footer>
+      </div>
+
+      <!-- ============================================================
+           CPP HOMEWORK CHECKLIST SIDE WINDOW (Docks when CPP checked)
+           ============================================================ -->
+      <aside class="cpp-side-panel" id="cppSidePanel" aria-label="CPP 숙제 체크">
+        <div class="cpp-side-head">
+          <div class="cpp-side-title">
+            <span id="lblCppSideTitle">CPP 숙제 체크</span>
+            <span class="cpp-side-badge num" id="cppProgressBadge">0/0</span>
+          </div>
+          <button type="button" class="cpp-ribbon-close" id="btnCloseCppSide" title="CPP 모드 닫기">×</button>
+        </div>
+        <div class="cpp-filter-strip" id="cppFilterStrip" role="group" aria-label="CPP 플랫폼 필터"></div>
+        <div class="cpp-hw-list" id="cppHomeworkList"></div>
+        <div class="cpp-add-form">
+          <div class="cpp-add-row">
+            <select id="selCppPlatform" class="w-select" style="flex:1;" aria-label="CPP 플랫폼 선택"></select>
+            <input id="inCppDue" class="w-input" type="text" placeholder="마감 (예: 12/28)" style="width:96px; flex-shrink:0;" />
+          </div>
+          <input id="inCppTitle" class="w-input" type="text" placeholder="CPP 숙제 입력 (직접 추가 / AI 연동)" />
+          <button type="button" class="cpp-add-btn" id="btnAddCppHw">+ 숙제 추가</button>
+        </div>
+      </aside>
+      </div>
     </main>
 
     <!-- Desktop Preview Side Guide -->
@@ -2173,6 +2483,7 @@
     }
 
     const BASE_W = 414;
+    const CPP_PANEL_W = 280;
     const BASE_H = 736;
     const FX_KRW = 1450;
     const RESOLUTIONS = ["480p", "720p", "1080p", "2K", "4K"];
@@ -2181,9 +2492,11 @@
     /* Proportional Font & UI Scaling on Window Resize ("지금 현재 값에서 창 크기 조정하면 글자 크기도 자동 조정") */
     function updateProportionalScale() {
       if (!IS_DESKTOP_HOST) return;
-      const vw = Math.max(240, window.innerWidth || BASE_W);
+      const shell = document.getElementById("widgetShell");
+      const effBaseW = (shell && shell.classList.contains("cpp-dock-open")) ? (BASE_W + CPP_PANEL_W) : BASE_W;
+      const vw = Math.max(240, window.innerWidth || effBaseW);
       const vh = Math.max(420, window.innerHeight || BASE_H);
-      const rawScale = Math.min(vw / BASE_W, vh / BASE_H);
+      const rawScale = Math.min(vw / effBaseW, vh / BASE_H);
       const zoom = Math.round(Math.min(2.6, Math.max(0.65, rawScale)) * 1000) / 1000;
       document.documentElement.style.setProperty("--ui-zoom", String(zoom));
       const scaleBtn = document.getElementById("btnScaleReadout");
@@ -3471,7 +3784,11 @@
       customModels: [],
       connectors: {},
       connectedIds: [],
-      disconnectedIds: []
+      disconnectedIds: [],
+      cppMode: false,
+      cppPlatforms: {},
+      cppHomeworks: [],
+      cppFilterPid: "all"
     };
 
     /* ============================================================
@@ -4287,12 +4604,17 @@
           cell.className = "mini-credit-cell";
           const dispName = trPlatformName(p);
           const dispDday = trDynamicBadge(p.dday);
+          const isCpp = Boolean((state.cppPlatforms || {})[p.id]);
+          const cppChkHtml = state.cppMode
+            ? `<label class="cpp-check-label ${isCpp ? "checked" : ""}" data-cpp-wrap="${p.id}" title="${t("이 사이트 CPP 여부 체크", "Mark this site as CPP")}"><input type="checkbox" data-cpp-pid="${p.id}" ${isCpp ? "checked" : ""} />CPP</label>`
+            : "";
           cell.title = `${dispName}: ${fmtNum(p.balance)} ${p.unit} × ${q.unitInfo.text.split("=")[1]} = ${fmtFiat(q.walletFiat)}`;
           cell.innerHTML = `
             <div class="mc-top">
               <div class="mc-name-wrap">
                 <span class="p-dot" style="background-color:${p.color};"></span>
                 <span class="mc-name">${dispName}</span>
+                ${cppChkHtml}
               </div>
               <span class="mc-fiat num">${fmtFiat(q.walletFiat)}</span>
             </div>
@@ -4304,6 +4626,17 @@
               <div class="mc-bar-fill" style="width:${pct}%; background-color:${p.urgent ? "var(--warn)" : p.color};"></div>
             </div>
           `;
+          const cppWrap = cell.querySelector("[data-cpp-wrap]");
+          if (cppWrap) {
+            cppWrap.addEventListener("click", (ev) => ev.stopPropagation());
+            const chk = cppWrap.querySelector("input[type='checkbox']");
+            if (chk) {
+              chk.addEventListener("change", (ev) => {
+                ev.stopPropagation();
+                setPlatformCpp(p.id, ev.target.checked);
+              });
+            }
+          }
           cell.addEventListener("click", () => switchTab("credits"));
           cGrid.appendChild(cell);
         });
@@ -4538,7 +4871,10 @@
         manualBalances: balMap,
         customPlatforms: customPlats,
         customModels: state.customModels || [],
-        connectors: state.connectors || {}
+        connectors: state.connectors || {},
+        cppMode: Boolean(state.cppMode),
+        cppPlatforms: state.cppPlatforms || {},
+        cppHomeworks: Array.isArray(state.cppHomeworks) ? state.cppHomeworks : []
       };
       try {
         localStorage.setItem("el_fair_open_v1", JSON.stringify(snapshot));
@@ -4637,6 +4973,16 @@
       if (saved.lastSyncedAt) {
         document.getElementById("syncTimeLabel").textContent = saved.lastSyncedAt;
       }
+      if (typeof saved.cppMode === "boolean") {
+        state.cppMode = saved.cppMode;
+      }
+      if (saved.cppPlatforms && typeof saved.cppPlatforms === "object") {
+        state.cppPlatforms = { ...saved.cppPlatforms };
+      }
+      if (Array.isArray(saved.cppHomeworks)) {
+        state.cppHomeworks = saved.cppHomeworks.filter(h => h && typeof h === "object" && h.title);
+      }
+      syncCppDockLayout();
     }
 
     function applyLiveBalanceUpdates(updates) {
@@ -4798,6 +5144,10 @@
         const isConnected = (state.connectedIds || []).includes(p.id) || hasDirectBridge;
 
         const dispPName = trPlatformName(p);
+        const isCpp = Boolean((state.cppPlatforms || {})[p.id]);
+        const cppCreditChkHtml = state.cppMode
+          ? `<label class="cpp-check-label ${isCpp ? "checked" : ""}" data-cpp-wrap="${p.id}" title="${t("이 사이트 CPP 여부 체크", "Mark this site as CPP")}"><input type="checkbox" data-cpp-pid="${p.id}" ${isCpp ? "checked" : ""} />CPP</label>`
+          : "";
         let loginBtnHtml = "";
         if (IS_DESKTOP_HOST && canWebLogin) {
           if (isDisconnected) {
@@ -4827,6 +5177,7 @@
             <div style="display:flex; align-items:center; gap:5.5px; min-width:0; flex:1;">
               <span class="p-dot" style="background-color:${p.color};"></span>
               <strong style="font-size:12px; color:var(--ink-1); white-space:nowrap;">${dispPName}</strong>
+              ${cppCreditChkHtml}
               <span style="font-size:9.8px; font-weight:600; color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${trDynamicBadge(p.conn)}</span>
             </div>
             <div class="cd-head-right">
@@ -4846,6 +5197,18 @@
             <strong style="color:var(--accent);">${fmtFiat(walletFiat)}</strong>
           </div>
         `;
+
+        const cppWrap = row.querySelector("[data-cpp-wrap]");
+        if (cppWrap) {
+          cppWrap.addEventListener("click", (e) => e.stopPropagation());
+          const chk = cppWrap.querySelector("input[type='checkbox']");
+          if (chk) {
+            chk.addEventListener("change", (e) => {
+              e.stopPropagation();
+              setPlatformCpp(p.id, e.target.checked);
+            });
+          }
+        }
 
         const loginBtn = row.querySelector(".login-once-btn");
         if (loginBtn) {
@@ -4934,6 +5297,226 @@
       document.getElementById("derivedUnitPreview").textContent = isEn() ? `${uInfo.text} · 10s clip ${fmtFiat(clip10Fiat)}` : `${uInfo.text} · 10초 1컷 ${fmtFiat(clip10Fiat)}`;
     }
 
+    let lastSentCppDock = false;
+
+    function getCppPlatformIds() {
+      const map = state.cppPlatforms || {};
+      return PLATFORMS.filter(p => p.owned === true && map[p.id] === true).map(p => p.id);
+    }
+
+    function isCppDockOpen() {
+      return Boolean(state.cppMode && getCppPlatformIds().length > 0);
+    }
+
+    function syncCppDockLayout() {
+      const open = isCppDockOpen();
+      const shell = document.getElementById("widgetShell");
+      if (shell) shell.classList.toggle("cpp-dock-open", open);
+      const ribbon = document.getElementById("cppModeRibbon");
+      if (ribbon) {
+        ribbon.classList.toggle("visible", Boolean(state.cppMode));
+        const rTxt = document.getElementById("cppRibbonText");
+        if (rTxt) {
+          const cnt = getCppPlatformIds().length;
+          rTxt.textContent = cnt > 0
+            ? (isEn() ? `CPP Mode ON · ${cnt} site(s) active` : `CPP 모드 켜짐 · ${cnt}곳 CPP 체크됨`)
+            : (isEn() ? "CPP Mode · Check CPP on any joined site to dock checklist" : "CPP 모드 · 사이트의 CPP 체크박스를 켜면 옆에 숙제 창이 붙습니다");
+        }
+      }
+      if (open !== lastSentCppDock) {
+        lastSentCppDock = open;
+        if (hasHostBridge()) {
+          hostCall("setCppDock", { open, panelW: CPP_PANEL_W }, 4000).catch(() => {});
+        }
+      }
+      updateProportionalScale();
+    }
+
+    function setPlatformCpp(pid, checked) {
+      if (!state.cppPlatforms || typeof state.cppPlatforms !== "object") state.cppPlatforms = {};
+      state.cppPlatforms[pid] = Boolean(checked);
+      if (state.cppFilterPid !== "all" && !state.cppPlatforms[state.cppFilterPid]) {
+        state.cppFilterPid = "all";
+      }
+      persistDesktopState();
+      syncCppDockLayout();
+      renderAll(false);
+    }
+
+    function toggleCppMode(forceVal) {
+      const next = typeof forceVal === "boolean" ? forceVal : !state.cppMode;
+      state.cppMode = next;
+      persistDesktopState();
+      syncCppDockLayout();
+      renderAll(false);
+    }
+
+    function addCppHomeworkItem(platformId, title, due, source = "manual") {
+      const cleanTitle = String(title || "").trim();
+      if (!cleanTitle) return;
+      const item = {
+        id: "hw_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        platformId: platformId || "general",
+        title: cleanTitle,
+        due: String(due || "").trim(),
+        done: false,
+        source: source === "llm" ? "llm" : "manual",
+        createdAt: new Date().toISOString()
+      };
+      state.cppHomeworks = [item, ...(state.cppHomeworks || [])];
+      persistDesktopState();
+      renderCppPanel();
+    }
+
+    function renderCppPanel() {
+      syncCppDockLayout();
+      const sideTitle = document.getElementById("lblCppSideTitle");
+      if (sideTitle) sideTitle.textContent = t("CPP 숙제 체크", "CPP Checklist");
+      const closeBtn = document.getElementById("btnCloseCppMode");
+      if (closeBtn) closeBtn.textContent = t("닫기", "Close");
+      const addBtn = document.getElementById("btnAddCppHw");
+      if (addBtn) addBtn.textContent = t("+ 숙제 추가", "+ Add Task");
+      const inTitle = document.getElementById("inCppTitle");
+      if (inTitle) inTitle.placeholder = t("CPP 숙제 입력 (직접 추가 / AI 연동)", "Add CPP task (manual or via AI)");
+      const inDue = document.getElementById("inCppDue");
+      if (inDue) inDue.placeholder = t("마감 (예: 12/28)", "Due (e.g. 12/28)");
+
+      const cppPids = getCppPlatformIds();
+      const selPlat = document.getElementById("selCppPlatform");
+      if (selPlat) {
+        const prevVal = selPlat.value;
+        selPlat.innerHTML = "";
+        cppPids.forEach(pid => {
+          const p = PLATFORMS.find(x => x.id === pid);
+          if (!p) return;
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = trShortPlatformName(p);
+          selPlat.appendChild(opt);
+        });
+        const genOpt = document.createElement("option");
+        genOpt.value = "general";
+        genOpt.textContent = t("공통 CPP", "General CPP");
+        selPlat.appendChild(genOpt);
+        if (prevVal && Array.from(selPlat.options).some(o => o.value === prevVal)) {
+          selPlat.value = prevVal;
+        }
+      }
+
+      const allHws = Array.isArray(state.cppHomeworks) ? state.cppHomeworks : [];
+      const doneTotal = allHws.filter(h => h.done).length;
+      const badge = document.getElementById("cppProgressBadge");
+      if (badge) badge.textContent = `${doneTotal}/${allHws.length}`;
+
+      const fStrip = document.getElementById("cppFilterStrip");
+      if (fStrip) {
+        fStrip.innerHTML = "";
+        const mkPill = (id, label) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "cpp-filter-pill";
+          b.setAttribute("aria-pressed", state.cppFilterPid === id ? "true" : "false");
+          b.textContent = label;
+          b.addEventListener("click", () => {
+            state.cppFilterPid = id;
+            renderCppPanel();
+          });
+          fStrip.appendChild(b);
+        };
+        mkPill("all", isEn() ? `All (${allHws.length})` : `전체 (${allHws.length})`);
+        cppPids.forEach(pid => {
+          const p = PLATFORMS.find(x => x.id === pid);
+          if (!p) return;
+          const remain = allHws.filter(h => h.platformId === pid && !h.done).length;
+          mkPill(pid, `${trShortPlatformName(p)}${remain > 0 ? ` · ${remain}` : ""}`);
+        });
+      }
+
+      const listEl = document.getElementById("cppHomeworkList");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+
+      const visible = allHws.filter(h => state.cppFilterPid === "all" || h.platformId === state.cppFilterPid);
+      if (visible.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-owned-hint";
+        empty.style.margin = "8px 0";
+        empty.innerHTML = isEn()
+          ? `No CPP tasks yet.<br/>Add one below or tell your AI agent:<br/><strong style="color:var(--accent);">"Add a CPP task for ZCRE"</strong>`
+          : `등록된 CPP 숙제가 없습니다.<br/>아래에서 직접 추가하거나 AI에게<br/><strong style="color:var(--accent);">"지크 CPP 숙제 추가해줘"</strong>라고 말해보세요.`;
+        listEl.appendChild(empty);
+        return;
+      }
+
+      const ordered = [...visible].sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)));
+      ordered.forEach(hw => {
+        const p = PLATFORMS.find(x => x.id === hw.platformId);
+        const pColor = p ? p.color : "#36e2cf";
+        const pLabel = p ? trShortPlatformName(p) : t("공통", "General");
+        const row = document.createElement("div");
+        row.className = "cpp-hw-row" + (hw.done ? " is-done" : "");
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = Boolean(hw.done);
+        chk.setAttribute("aria-label", hw.title);
+        chk.addEventListener("change", () => {
+          hw.done = chk.checked;
+          persistDesktopState();
+          renderCppPanel();
+        });
+
+        const body = document.createElement("div");
+        body.className = "cpp-hw-body";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "cpp-hw-title";
+        titleEl.textContent = hw.title;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "cpp-hw-meta";
+        const dot = document.createElement("span");
+        dot.className = "p-dot";
+        dot.style.backgroundColor = pColor;
+        const pSpan = document.createElement("span");
+        pSpan.textContent = pLabel;
+        metaEl.appendChild(dot);
+        metaEl.appendChild(pSpan);
+        if (hw.due) {
+          const dueSpan = document.createElement("span");
+          dueSpan.className = "num";
+          dueSpan.style.color = hw.done ? "var(--ink-3)" : "var(--warn)";
+          dueSpan.textContent = hw.due;
+          metaEl.appendChild(dueSpan);
+        }
+        if (hw.source === "llm") {
+          const aiTag = document.createElement("span");
+          aiTag.className = "cpp-hw-ai-tag";
+          aiTag.textContent = "AI";
+          metaEl.appendChild(aiTag);
+        }
+
+        body.appendChild(titleEl);
+        body.appendChild(metaEl);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "cpp-hw-del";
+        delBtn.title = t("숙제 삭제", "Delete task");
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          state.cppHomeworks = (state.cppHomeworks || []).filter(x => x.id !== hw.id);
+          persistDesktopState();
+          renderCppPanel();
+        });
+
+        row.appendChild(chk);
+        row.appendChild(body);
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
+      });
+    }
+
     function renderAll(animate = false) {
       applyStaticI18n();
       populateModelSelect();
@@ -4944,6 +5527,7 @@
       renderCreditsDetail();
       renderSiteCatalog();
       updateDerivedPreview();
+      renderCppPanel();
     }
 
     /* Unified Full 8-Platform Sync (Fast Direct <1s -> Full Browser Session Sync) */
@@ -5349,12 +5933,69 @@
       }, 320);
     });
 
+    document.getElementById("btnCloseCppMode").addEventListener("click", () => toggleCppMode(false));
+    document.getElementById("btnCloseCppSide").addEventListener("click", () => toggleCppMode(false));
+    document.getElementById("btnAddCppHw").addEventListener("click", () => {
+      const pid = document.getElementById("selCppPlatform").value || "general";
+      const titleIn = document.getElementById("inCppTitle");
+      const dueIn = document.getElementById("inCppDue");
+      if (!titleIn.value.trim()) {
+        titleIn.focus();
+        return;
+      }
+      addCppHomeworkItem(pid, titleIn.value, dueIn.value, "manual");
+      titleIn.value = "";
+      dueIn.value = "";
+      titleIn.focus();
+    });
+    document.getElementById("inCppTitle").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btnAddCppHw").click();
+      }
+    });
+
+    let cppCodeSeq = [];
+    let cppSeqTimer = null;
+    let fxToggleTimer = null;
+
     document.addEventListener("keydown", (e) => {
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-      if ((e.key === "c" || e.key === "C") && !e.ctrlKey && !e.metaKey) {
-        if (state.fx === "USD") document.getElementById("btnFxKrw").click();
-        else document.getElementById("btnFxUsd").click();
+
+      // Secret "cpp" + Enter trigger (uses physical key codes so it works even with Korean IME ON)
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.code === "KeyC" || e.code === "KeyP") {
+          cppCodeSeq.push(e.code === "KeyC" ? "c" : "p");
+          if (cppCodeSeq.length > 6) cppCodeSeq.shift();
+          clearTimeout(cppSeqTimer);
+          cppSeqTimer = setTimeout(() => { cppCodeSeq = []; }, 2500);
+          if (e.code === "KeyP" && fxToggleTimer) {
+            clearTimeout(fxToggleTimer);
+            fxToggleTimer = null;
+          }
+        } else if (e.code === "Enter" && cppCodeSeq.slice(-3).join("") === "cpp") {
+          e.preventDefault();
+          cppCodeSeq = [];
+          clearTimeout(cppSeqTimer);
+          if (fxToggleTimer) {
+            clearTimeout(fxToggleTimer);
+            fxToggleTimer = null;
+          }
+          toggleCppMode();
+          return;
+        } else if (e.code !== "ShiftLeft" && e.code !== "ShiftRight") {
+          cppCodeSeq = [];
+        }
+      }
+
+      if ((e.key === "c" || e.key === "C" || e.code === "KeyC") && !e.ctrlKey && !e.metaKey) {
+        if (fxToggleTimer) clearTimeout(fxToggleTimer);
+        fxToggleTimer = setTimeout(() => {
+          fxToggleTimer = null;
+          if (state.fx === "USD") document.getElementById("btnFxKrw").click();
+          else document.getElementById("btnFxUsd").click();
+        }, 260);
       } else if ((e.key === "o" || e.key === "O") && !e.ctrlKey && !e.metaKey) {
         cycleGlassPreset();
       } else if ((e.key === "l" || e.key === "L") && !e.ctrlKey && !e.metaKey) {

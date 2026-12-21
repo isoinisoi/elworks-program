@@ -583,6 +583,116 @@ def cmd_install_skill(_args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_cpp_status(_args: argparse.Namespace) -> int:
+    cfg = load_cfg()
+    print(json.dumps({
+        "ok": True,
+        "cppMode": bool(cfg.get("cppMode", False)),
+        "cppPlatforms": cfg.get("cppPlatforms") if isinstance(cfg.get("cppPlatforms"), dict) else {},
+        "cppHomeworks": cfg.get("cppHomeworks") if isinstance(cfg.get("cppHomeworks"), list) else [],
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_cpp_set(args: argparse.Namespace) -> int:
+    cfg = load_cfg()
+    pid = args.platform.strip().lower()
+    cpp_map = cfg.get("cppPlatforms") if isinstance(cfg.get("cppPlatforms"), dict) else {}
+    val = not bool(args.off)
+    cpp_map[pid] = val
+    cfg["cppPlatforms"] = cpp_map
+    if val:
+        owned_map = cfg.get("ownedMap") if isinstance(cfg.get("ownedMap"), dict) else {}
+        if pid in BUILTIN_IDS:
+            owned_map[pid] = True
+            cfg["ownedMap"] = owned_map
+        if args.open_mode:
+            cfg["cppMode"] = True
+    saved_path = save_cfg(cfg)
+    print(json.dumps({
+        "ok": True,
+        "platform": pid,
+        "cpp": val,
+        "cppMode": bool(cfg.get("cppMode", False)),
+        "configPath": str(saved_path),
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_cpp_add(args: argparse.Namespace) -> int:
+    cfg = load_cfg()
+    pid = (args.platform or "general").strip().lower() or "general"
+    title = (args.title or "").strip()
+    if not title:
+        print(json.dumps({"ok": False, "error": "empty-title"}, ensure_ascii=False))
+        return 1
+    due = (args.due or "").strip()
+    hws = cfg.get("cppHomeworks") if isinstance(cfg.get("cppHomeworks"), list) else []
+    item = {
+        "id": f"hw_{int(time.time() * 1000)}_{len(hws) + 1}",
+        "platformId": pid,
+        "title": title,
+        "due": due,
+        "done": False,
+        "source": "llm",
+        "createdAt": dt.datetime.now(dt.timezone.utc).isoformat(),
+    }
+    hws.insert(0, item)
+    cfg["cppHomeworks"] = hws
+    if pid != "general":
+        cpp_map = cfg.get("cppPlatforms") if isinstance(cfg.get("cppPlatforms"), dict) else {}
+        cpp_map[pid] = True
+        cfg["cppPlatforms"] = cpp_map
+        owned_map = cfg.get("ownedMap") if isinstance(cfg.get("ownedMap"), dict) else {}
+        if pid in BUILTIN_IDS:
+            owned_map[pid] = True
+            cfg["ownedMap"] = owned_map
+    if args.open_mode:
+        cfg["cppMode"] = True
+    saved_path = save_cfg(cfg)
+    print(json.dumps({
+        "ok": True,
+        "added": item,
+        "totalHomeworks": len(hws),
+        "configPath": str(saved_path),
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_cpp_done(args: argparse.Namespace) -> int:
+    cfg = load_cfg()
+    hws = cfg.get("cppHomeworks") if isinstance(cfg.get("cppHomeworks"), list) else []
+    target = args.homework_id.strip()
+    found = None
+    for h in hws:
+        if isinstance(h, dict) and (str(h.get("id") or "") == target or target in str(h.get("title") or "")):
+            h["done"] = not bool(args.undone)
+            found = h
+            break
+    if not found:
+        print(json.dumps({"ok": False, "error": f"homework-not-found:{target}"}, ensure_ascii=False))
+        return 1
+    cfg["cppHomeworks"] = hws
+    saved_path = save_cfg(cfg)
+    print(json.dumps({"ok": True, "updated": found, "configPath": str(saved_path)}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_cpp_remove(args: argparse.Namespace) -> int:
+    cfg = load_cfg()
+    hws = cfg.get("cppHomeworks") if isinstance(cfg.get("cppHomeworks"), list) else []
+    target = args.homework_id.strip()
+    before = len(hws)
+    new_hws = [h for h in hws if not (isinstance(h, dict) and str(h.get("id") or "") == target)]
+    if len(new_hws) == before:
+        print(json.dumps({"ok": False, "error": f"homework-not-found:{target}"}, ensure_ascii=False))
+        return 1
+    cfg["cppHomeworks"] = new_hws
+    saved_path = save_cfg(cfg)
+    print(json.dumps({"ok": True, "removedId": target, "remaining": len(new_hws), "configPath": str(saved_path)}, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="EL fair — Agent Auto-Installer & Live Credit Bridge")
     sub = p.add_subparsers(dest="subcmd", required=True)
@@ -641,6 +751,26 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("install-skill", help="Install post-generation sync skill into ~/.agents/skills and ~/.claude/skills")
     sub.add_parser("launch", help="Launch EL fair desktop widget detached")
+
+    sub.add_parser("cpp-status", help="Show current CPP mode, CPP-checked platforms, and CPP homework checklist")
+
+    cs = sub.add_parser("cpp-set", help="Check or uncheck CPP status for a platform")
+    cs.add_argument("platform", help="Platform ID (e.g. zcre, gentri, dropshot, dreamina, higgsfield)")
+    cs.add_argument("--off", action="store_true", help="Uncheck CPP for this platform")
+    cs.add_argument("--open", dest="open_mode", action="store_true", help="Also open CPP mode in the live widget")
+
+    ca = sub.add_parser("cpp-add", help="Add a CPP homework item to the live EL fair CPP side checklist")
+    ca.add_argument("--platform", default="general", help="Platform ID (e.g. zcre, gentri, dropshot, or 'general')")
+    ca.add_argument("--title", required=True, help="Homework description")
+    ca.add_argument("--due", default="", help="Optional due date or schedule (e.g. '12/28', '매주 금')")
+    ca.add_argument("--open", dest="open_mode", action="store_true", help="Also open CPP mode in the live widget")
+
+    cd = sub.add_parser("cpp-done", help="Mark a CPP homework item done (or --undone)")
+    cd.add_argument("homework_id", help="Homework ID (or substring of title)")
+    cd.add_argument("--undone", action="store_true", help="Uncheck done state")
+
+    cr = sub.add_parser("cpp-remove", help="Remove a CPP homework item by ID")
+    cr.add_argument("homework_id", help="Homework ID to remove")
     return p
 
 
@@ -657,6 +787,11 @@ def main() -> int:
         "sync": cmd_sync,
         "install-skill": cmd_install_skill,
         "launch": cmd_launch,
+        "cpp-status": cmd_cpp_status,
+        "cpp-set": cmd_cpp_set,
+        "cpp-add": cmd_cpp_add,
+        "cpp-done": cmd_cpp_done,
+        "cpp-remove": cmd_cpp_remove,
     }
     return dispatch[args.subcmd](args)
 

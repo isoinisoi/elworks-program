@@ -100,7 +100,7 @@ PLATFORM_DISPLAY_NAMES: dict[str, str] = {
 }
 
 # 배포 기준 파일명 (GitHub Releases / 구글 드라이브 / 홈페이지 링크 파일명이 달라지면 업데이트 창 표시)
-BUILD_RELEASE_FILENAME = "EL_fair_v1.0_macOS.dmg" if sys.platform == "darwin" else "EL_fair_v1.0.exe"
+BUILD_RELEASE_FILENAME = "EL_fair_v1.1_macOS.dmg" if sys.platform == "darwin" else "EL_fair_v1.1.exe"
 DEFAULT_GITHUB_REPO = os.environ.get("EL_FAIR_GITHUB_REPO", "isoinisoi/elworks-program").strip()
 HOMEPAGE_DOWNLOAD_URLS = (
     "https://elworksgroup.com/downloads/",
@@ -2076,6 +2076,7 @@ def run_macos_widget(initial_x: int | None = None, initial_y: int | None = None)
     stop_evt = threading.Event()
     win_holder: dict[str, object] = {"win": None}
     login_wins: dict[str, object] = {}
+    mac_cpp_state = {"open": False, "panel_w": 280}
 
     def send_to_js(payload: dict) -> None:
         w = win_holder.get("win")
@@ -2096,8 +2097,12 @@ def run_macos_widget(initial_x: int | None = None, initial_y: int | None = None)
             return
         try:
             cur_cfg = load_saved_config()
+            save_w = int(w.width)
+            if mac_cpp_state["open"]:
+                zoom = max(0.65, int(w.height) / float(TARGET_H))
+                save_w = max(276, int(round(save_w - mac_cpp_state["panel_w"] * zoom)))
             cur_cfg["windowPos"] = [int(w.x), int(w.y)]
-            cur_cfg["windowSize"] = [int(w.width), int(w.height)]
+            cur_cfg["windowSize"] = [save_w, int(w.height)]
             save_config_file(cur_cfg)
         except Exception:
             pass
@@ -2177,10 +2182,26 @@ def run_macos_widget(initial_x: int | None = None, initial_y: int | None = None)
 
             if cmd in ("drag", "resize"):
                 return
+            elif cmd == "setCppDock":
+                want_open = bool(msg.get("open", False))
+                panel_w = max(200, min(420, int(msg.get("panelW", 280))))
+                if w is not None and want_open != mac_cpp_state["open"]:
+                    try:
+                        zoom = max(0.65, int(w.height) / float(TARGET_H))
+                        delta = int(round(panel_w * zoom))
+                        new_w = (int(w.width) + delta) if want_open else max(276, int(w.width) - delta)
+                        w.resize(new_w, int(w.height))
+                    except Exception:
+                        pass
+                mac_cpp_state["open"] = want_open
+                mac_cpp_state["panel_w"] = panel_w
+                if req_id:
+                    send_to_js({"reqId": req_id, "data": {"ok": True, "open": want_open}})
             elif cmd == "resetSize":
                 if w is not None:
                     try:
-                        w.resize(TARGET_W, TARGET_H)
+                        eff_w = TARGET_W + (mac_cpp_state["panel_w"] if mac_cpp_state["open"] else 0)
+                        w.resize(eff_w, TARGET_H)
                         persist_geometry()
                     except Exception:
                         pass
@@ -2443,13 +2464,18 @@ def run_desktop_widget(initial_x: int | None = None, initial_y: int | None = Non
 
         WEBVIEW2_DATA_DIR.mkdir(parents=True, exist_ok=True)
         stop_evt = threading.Event()
+        win_cpp_state = {"open": False, "panel_w": 280}
 
         def persist_geometry() -> None:
             try:
                 if form.WindowState == WF.FormWindowState.Normal:
                     cur_cfg = load_saved_config()
+                    save_w = int(form.Size.Width)
+                    if win_cpp_state["open"]:
+                        zoom = max(0.65, form.Size.Height / float(TARGET_H))
+                        save_w = max(min_w, int(round(save_w - win_cpp_state["panel_w"] * zoom)))
                     cur_cfg["windowPos"] = [form.Location.X, form.Location.Y]
-                    cur_cfg["windowSize"] = [form.Size.Width, form.Size.Height]
+                    cur_cfg["windowSize"] = [save_w, form.Size.Height]
                     save_config_file(cur_cfg)
             except Exception:
                 pass
@@ -2531,9 +2557,37 @@ def run_desktop_widget(initial_x: int | None = None, initial_y: int | None = Non
                 hit = int(msg.get("hit", 17))
                 form.StartNativeResize(hit)
                 persist_geometry()
+            elif cmd == "setCppDock":
+                want_open = bool(msg.get("open", False))
+                panel_w = max(200, min(420, int(msg.get("panelW", 280))))
+                if want_open != win_cpp_state["open"]:
+                    sc = form.GetScaleFactor()
+                    zoom = max(0.65, form.Size.Height / float(TARGET_H))
+                    delta = int(round(panel_w * zoom))
+                    if want_open:
+                        new_min_w = int(round((276 + round(panel_w * 276 / TARGET_W)) * sc))
+                        form.MinimumSize = SD.Size(new_min_w, min_h)
+                        new_w = form.Size.Width + delta
+                        form.Size = SD.Size(new_w, form.Size.Height)
+                        try:
+                            scr = WF.Screen.FromControl(form).WorkingArea
+                            if form.Location.X + new_w > scr.Right:
+                                new_x = max(scr.Left + 8, scr.Right - new_w - 8)
+                                form.Location = SD.Point(new_x, form.Location.Y)
+                        except Exception:
+                            pass
+                    else:
+                        form.MinimumSize = SD.Size(min_w, min_h)
+                        new_w = max(min_w, form.Size.Width - delta)
+                        form.Size = SD.Size(new_w, form.Size.Height)
+                    win_cpp_state["open"] = want_open
+                    win_cpp_state["panel_w"] = panel_w
+                if req_id:
+                    send_to_js({"reqId": req_id, "data": {"ok": True, "open": want_open}})
             elif cmd == "resetSize":
                 sc = form.GetScaleFactor()
-                form.Size = SD.Size(int(round(TARGET_W * sc)), int(round(TARGET_H * sc)))
+                eff_w = TARGET_W + (win_cpp_state["panel_w"] if win_cpp_state["open"] else 0)
+                form.Size = SD.Size(int(round(eff_w * sc)), int(round(TARGET_H * sc)))
                 persist_geometry()
                 if req_id:
                     send_to_js({"reqId": req_id, "data": {"ok": True}})
@@ -2626,7 +2680,12 @@ def run_desktop_widget(initial_x: int | None = None, initial_y: int | None = Non
 
 
 def main() -> None:
-    agent_cmds = {"probe", "configure", "set-balance", "deduct", "add-platform", "remove-platform", "sync", "install-skill", "launch", "--help", "-h"}
+    agent_cmds = {
+        "probe", "configure", "set-balance", "deduct", "add-platform", "remove-platform",
+        "sync", "install-skill", "launch",
+        "cpp-status", "cpp-set", "cpp-add", "cpp-done", "cpp-remove",
+        "--help", "-h",
+    }
     if len(sys.argv) > 1 and sys.argv[1] in agent_cmds:
         try:
             if hasattr(sys.stdout, "reconfigure"):
