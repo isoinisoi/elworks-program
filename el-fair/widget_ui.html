@@ -2448,9 +2448,6 @@
           <button type="button" class="scale-reset-btn num desktop-only" id="btnScaleReadout" title="클릭 시 기본 크기(414×736, 100%)로 복원">배율 100%</button>
           <span class="mono" id="footerSyncStatus">JOINED 0 · 34 MODELS</span>
         </div>
-        <svg class="resize-grip desktop-only" id="resizeGrip" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-          <line x1="4" y1="11" x2="11" y2="4"/><line x1="8" y1="11" x2="11" y2="8"/>
-        </svg>
       </footer>
       </div>
 
@@ -2458,7 +2455,7 @@
            CPP HOMEWORK CHECKLIST SIDE WINDOW (Docks when CPP checked)
            ============================================================ -->
       <aside class="cpp-side-panel" id="cppSidePanel" aria-label="CPP 숙제 체크">
-        <div class="cpp-side-head">
+        <div class="cpp-side-head" id="cppSideDragBar">
           <div class="cpp-side-title">
             <span id="lblCppSideTitle">CPP 숙제 체크</span>
             <span class="cpp-side-badge num" id="cppProgressBadge">0/0</span>
@@ -2482,6 +2479,9 @@
         </div>
       </aside>
       </div>
+      <svg class="resize-grip desktop-only" id="resizeGrip" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="z-index:20;">
+        <line x1="4" y1="11" x2="11" y2="4"/><line x1="8" y1="11" x2="11" y2="8"/>
+      </svg>
     </main>
 
     <!-- Desktop Preview Side Guide -->
@@ -2559,6 +2559,8 @@
       document.documentElement.classList.add("mac-host");
       const dragBar = document.getElementById("titleDragBar");
       if (dragBar) dragBar.classList.add("pywebview-drag-region");
+      const cppDrag = document.getElementById("cppSideDragBar");
+      if (cppDrag) cppDrag.classList.add("pywebview-drag-region");
     }
 
     const BASE_W = 414;
@@ -5403,11 +5405,9 @@
             : (isEn() ? "CPP Mode · Check CPP on any joined site to dock checklist" : "CPP 모드 · 사이트의 CPP 체크박스를 켜면 옆에 숙제 창이 붙습니다");
         }
       }
-      if (open !== lastSentCppDock) {
+      if (open !== lastSentCppDock && hasHostBridge()) {
         lastSentCppDock = open;
-        if (hasHostBridge()) {
-          hostCall("setCppDock", { open, panelW: CPP_PANEL_W }, 4000).catch(() => {});
-        }
+        hostCall("setCppDock", { open, panelW: CPP_PANEL_W }, 4000).catch(() => {});
       }
       updateProportionalScale();
     }
@@ -5826,6 +5826,15 @@
       if (e.target.closest("button") || e.target.closest("input") || e.target.closest(".glass-slider-pill")) return;
       hostPost({ cmd: "drag" });
     });
+
+    const cppDragEl = document.getElementById("cppSideDragBar");
+    if (cppDragEl) {
+      cppDragEl.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest("button") || e.target.closest("input")) return;
+        hostPost({ cmd: "drag" });
+      });
+    }
 
     document.getElementById("resizeGrip").addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
