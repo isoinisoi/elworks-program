@@ -1,6 +1,5 @@
 name: Build EL fair Release (Windows & macOS)
 
-
 on:
   workflow_dispatch:
   push:
@@ -9,15 +8,12 @@ on:
       - 'el-fair/**'
       - '.github/workflows/build-el-fair-macos.yml'
 
-
 concurrency:
   group: el-fair-release-${{ github.ref }}
   cancel-in-progress: true
 
-
 permissions:
   contents: write
-
 
 jobs:
   ensure-release:
@@ -31,12 +27,124 @@ jobs:
             cat << 'EOF' > rel_notes.md
           ## EL fair v1.1.0 — Windows 11 & macOS (MIT)
 
-
           ### What's New
           - **Windows 11 & macOS Native Releases**: Standalone `EL_fair_v1.1.exe` + `EL_fair_v1.1_macOS.dmg` with built-in GitHub Releases auto-update check.
           - **Creator Power Mode (Hidden)**: Type `cpp` + `Enter` anywhere while focused to reveal per-platform CPP checkboxes and a translucent side-docked homework checklist (supports both manual entry and AI agent CLI sync).
 
-
           ### Download
           - **Windows 11**: `EL_fair_v1.1.exe` (SmartScreen: **More info (추가 정보)** → **Run anyway (실행)**)
           - **macOS (Apple Silicon)**: `EL_fair_v1.1_macOS.dmg` → drag `EL fair.app` to `Applications` (First launch: **Right-Click → Open (우클릭 → 열기)**, or `xattr -cr "/Applications/EL fair.app"`)
+          EOF
+            sed -i 's/^          //' rel_notes.md
+            gh release create el-fair-v1.1.0 \
+              --repo ${{ github.repository }} \
+              --title "EL fair v1.1.0 (Windows 11 & macOS)" \
+              --notes-file rel_notes.md \
+              --latest
+          fi
+
+  build-windows:
+    needs: ensure-release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Windows build dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install pywebview pyinstaller
+
+      - name: Smoke-test Windows imports
+        shell: pwsh
+        run: |
+          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.1.exe', widget_app.BUILD_RELEASE_FILENAME; print('WIN_SMOKE_OK')"
+
+      - name: Build EL_fair_v1.1.exe
+        shell: pwsh
+        run: |
+          $wvLib = python -c "import webview, pathlib; print(pathlib.Path(webview.__file__).resolve().parent / 'lib')"
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name "EL_fair_v1.1" `
+            --icon "el-fair/widget_icon.ico" `
+            --paths "el-fair" `
+            --add-data "el-fair/widget_ui.html;." `
+            --add-data "el-fair/widget_icon.ico;." `
+            --add-data "$wvLib;webview_lib" `
+            --hidden-import clr `
+            --hidden-import mcp_bridge `
+            --hidden-import session_vault `
+            --hidden-import setup_agent `
+            el-fair/widget_app.py
+          Get-Item dist/EL_fair_v1.1.exe
+
+      - name: Upload Windows EXE to Release el-fair-v1.1.0
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload el-fair-v1.1.0 dist/EL_fair_v1.1.exe --clobber
+
+  build-macos:
+    needs: ensure-release
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install macOS build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pywebview pyinstaller pillow
+
+      - name: Smoke-test macOS imports & generate .icns icon
+        run: |
+          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.1_macOS.dmg', widget_app.BUILD_RELEASE_FILENAME; print('MACOS_SMOKE_OK')"
+          python -c "from PIL import Image; img = Image.open('el-fair/widget_icon.ico').convert('RGBA').resize((512, 512), Image.LANCZOS); img.save('el-fair/widget_icon.icns', format='ICNS')"
+
+      - name: Build EL fair.app bundle
+        run: |
+          pyinstaller --noconfirm --clean --windowed --onedir \
+            --name "EL fair" \
+            --osx-bundle-identifier "com.elworks.elfair" \
+            --icon "el-fair/widget_icon.icns" \
+            --paths "el-fair" \
+            --add-data "el-fair/widget_ui.html:." \
+            --add-data "el-fair/widget_icon.ico:." \
+            --hidden-import webview \
+            --hidden-import webview.platforms.cocoa \
+            --hidden-import objc \
+            --hidden-import Foundation \
+            --hidden-import AppKit \
+            --hidden-import WebKit \
+            --hidden-import mcp_bridge \
+            --hidden-import session_vault \
+            --hidden-import setup_agent \
+            el-fair/widget_app.py
+          test -d "dist/EL fair.app"
+
+      - name: Package EL_fair_v1.1_macOS.dmg
+        run: |
+          rm -rf dmg_stage EL_fair_v1.1_macOS.dmg
+          mkdir -p dmg_stage
+          cp -R "dist/EL fair.app" dmg_stage/
+          ln -s /Applications dmg_stage/Applications
+          hdiutil create -volname "EL fair v1.1" -srcfolder dmg_stage -ov -format UDZO EL_fair_v1.1_macOS.dmg
+          ls -lh EL_fair_v1.1_macOS.dmg
+
+      - name: Upload macOS DMG to Release el-fair-v1.1.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload el-fair-v1.1.0 EL_fair_v1.1_macOS.dmg --clobber
