@@ -1,0 +1,70 @@
+name: Build EL fair macOS DMG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'el-fair/**'
+      - '.github/workflows/build-el-fair-macos.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pywebview pyinstaller pillow
+
+      - name: Smoke-test macOS imports & generate .icns icon
+        run: |
+          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.0_macOS.dmg', widget_app.BUILD_RELEASE_FILENAME; print('MACOS_SMOKE_OK')"
+          python -c "from PIL import Image; img = Image.open('el-fair/widget_icon.ico').convert('RGBA').resize((512, 512), Image.LANCZOS); img.save('el-fair/widget_icon.icns', format='ICNS')"
+
+      - name: Build EL fair.app bundle
+        run: |
+          pyinstaller --noconfirm --clean --windowed --onedir \
+            --name "EL fair" \
+            --osx-bundle-identifier "com.elworks.elfair" \
+            --icon "el-fair/widget_icon.icns" \
+            --paths "el-fair" \
+            --add-data "el-fair/widget_ui.html:." \
+            --add-data "el-fair/widget_icon.ico:." \
+            --hidden-import webview \
+            --hidden-import webview.platforms.cocoa \
+            --hidden-import objc \
+            --hidden-import Foundation \
+            --hidden-import AppKit \
+            --hidden-import WebKit \
+            --hidden-import mcp_bridge \
+            --hidden-import session_vault \
+            --hidden-import setup_agent \
+            el-fair/widget_app.py
+          test -d "dist/EL fair.app"
+
+      - name: Package EL_fair_v1.0_macOS.dmg
+        run: |
+          rm -rf dmg_stage EL_fair_v1.0_macOS.dmg
+          mkdir -p dmg_stage
+          cp -R "dist/EL fair.app" dmg_stage/
+          ln -s /Applications dmg_stage/Applications
+          hdiutil create -volname "EL fair v1.0" -srcfolder dmg_stage -ov -format UDZO EL_fair_v1.0_macOS.dmg
+          ls -lh EL_fair_v1.0_macOS.dmg
+
+      - name: Upload DMG to Release el-fair-v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload el-fair-v1.0.0 EL_fair_v1.0_macOS.dmg --clobber
