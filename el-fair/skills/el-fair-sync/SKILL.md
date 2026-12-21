@@ -24,3 +24,23 @@ Whenever you finish generating a video/image/audio clip (via CLI, MCP, API, or b
    ```
 
 The running `EL fair` desktop widget detects the update within **1 second** and refreshes the user's remaining credits, fiat valuation, and cut count live on screen.
+
+## CPP Homework Checklist Commands (Hidden CPP Mode)
+When the user asks you to add, check, or manage **CPP homework tasks** (`CPP 숙제`):
+- Check current CPP status & tasks:
+  ```bash
+  python "{{EL_FAIR_DIR}}/setup_agent.py" cpp-status
+  ```
+- Mark a platform as CPP (or `--off` to uncheck):
+  ```bash
+  python "{{EL_FAIR_DIR}}/setup_agent.py" cpp-set <platform_id> --open
+  ```
+- Add a CPP homework item (appears live in the docked CPP side panel within 1 second):
+  ```bash
+  python "{{EL_FAIR_DIR}}/setup_agent.py" cpp-add --platform <platform_id> --title "<task>" --due "<optional due>" --open
+  ```
+- Check off or remove a homework item:
+  ```bash
+  python "{{EL_FAIR_DIR}}/setup_agent.py" cpp-done <homework_id>
+  python "{{EL_FAIR_DIR}}/setup_agent.py" cpp-remove <homework_id>
+  ```
