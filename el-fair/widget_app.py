@@ -1351,10 +1351,16 @@ class WidgetApi:
             owned_map = cfg.get("ownedMap") if isinstance(cfg.get("ownedMap"), dict) else {}
 
             all_web_ids = ["zcre", "gentri", "dropshot", "morphic", "higgsfield", "newtake"]
+            already_disc = set(cfg.get("disconnectedPlatforms") or [])
             if target_subset:
                 web_targets = [pid for pid in target_subset if pid in all_web_ids]
             else:
                 web_targets = [pid for pid in all_web_ids if bool(owned_map.get(pid, False)) and pid not in updates]
+
+            def _guarded_silent_refresh(pid: str, url: str) -> dict:
+                if not target_subset and pid in already_disc:
+                    return {"ok": False, "skipped": "already-disconnected"}
+                return self._wv_silent_refresh(pid, url)
 
             web_res = sync_web_wallets_native(
                 vault_path=VAULT_PATH,
@@ -1362,7 +1368,7 @@ class WidgetApi:
                 formatter_fn=_format_browser_wallet_entry,
                 wv_get_cookies_cb=self._wv_get_cookies if self._form is not None else None,
                 wv_upsert_cookies_cb=self._wv_upsert_cookies if self._form is not None else None,
-                wv_silent_refresh_cb=(self._wv_silent_refresh if (self._form is not None and allow_silent_wv) else None),
+                wv_silent_refresh_cb=(_guarded_silent_refresh if (self._form is not None and allow_silent_wv) else None),
             )
             for pid, pdata in (web_res.get("updates") or {}).items():
                 updates[pid] = pdata
@@ -1718,6 +1724,9 @@ public class DCompGlassForm : Form {
 
             await this.BgWv.EnsureCoreWebView2Async(this.SharedEnv);
             this.BgWv.CoreWebView2.IsMuted = true;
+            this.BgWv.CoreWebView2.NewWindowRequested += delegate(object s, CoreWebView2NewWindowRequestedEventArgs e) {
+                e.Handled = true;
+            };
             this.AttachAuthSniffer(this.BgWv.CoreWebView2, "");
 
             if (onReady != null) onReady();
