@@ -100,8 +100,8 @@ PLATFORM_DISPLAY_NAMES: dict[str, str] = {
 }
 
 # 배포 기준 파일명 (GitHub Releases / 구글 드라이브 / 홈페이지 링크 파일명이 달라지면 업데이트 창 표시)
-BUILD_RELEASE_FILENAME = "EL_fair_v1.0.exe"
-DEFAULT_GITHUB_REPO = os.environ.get("EL_FAIR_GITHUB_REPO", "").strip()
+BUILD_RELEASE_FILENAME = "EL_fair_v1.0_macOS.dmg" if sys.platform == "darwin" else "EL_fair_v1.0.exe"
+DEFAULT_GITHUB_REPO = os.environ.get("EL_FAIR_GITHUB_REPO", "isoinisoi/elworks-program").strip()
 HOMEPAGE_DOWNLOAD_URLS = (
     "https://elworksgroup.com/downloads/",
     "https://elworkswebsite.web.app/downloads/",
@@ -539,7 +539,7 @@ def _resolve_target_meta(target: tuple[str, str]) -> dict:
 
 
 def resolve_github_release_latest(repo: str, timeout: float = 8.0) -> dict | None:
-    """GitHub Releases (owner/repo) 최신 릴리즈의 Windows .exe / .zip 에셋 파일명을 조회합니다."""
+    """GitHub Releases (owner/repo) 최신 릴리즈의 OS별 에셋(.dmg on macOS / .exe·.zip on Windows) 파일명을 조회합니다."""
     clean_repo = (repo or "").strip().strip("/")
     if "/" not in clean_repo:
         return None
@@ -553,12 +553,20 @@ def resolve_github_release_latest(repo: str, timeout: float = 8.0) -> dict | Non
     assets = rel.get("assets") if isinstance(rel, dict) else []
     if not isinstance(assets, list):
         return None
+    is_mac = sys.platform == "darwin"
     for asset in assets:
         if not isinstance(asset, dict):
             continue
         name = str(asset.get("name") or "").strip()
+        low = name.lower()
         dl_url = str(asset.get("browser_download_url") or "").strip()
-        if name.lower().endswith((".exe", ".zip")) and "mac" not in name.lower() and dl_url:
+        if not dl_url:
+            continue
+        if is_mac:
+            matched = low.endswith(".dmg") or (low.endswith(".zip") and "mac" in low)
+        else:
+            matched = low.endswith((".exe", ".zip")) and "mac" not in low
+        if matched:
             return {
                 "fileId": "",
                 "fileName": name,
@@ -681,7 +689,7 @@ def get_installed_release_filename(cfg: dict) -> str:
 
     actual_name = Path(sys.executable).name if IS_FROZEN else BUILD_RELEASE_FILENAME
     clean_actual = re.sub(r"\s*\(\d+\)(?=\.[^.]+$)", "", actual_name)
-    chosen = clean_actual if IS_FROZEN else BUILD_RELEASE_FILENAME
+    chosen = BUILD_RELEASE_FILENAME if (sys.platform == "darwin" or not IS_FROZEN) else clean_actual
     cfg["releaseMeta"] = {"exeSig": exe_sig, "releaseFile": chosen}
     save_config_file(cfg)
     return chosen
@@ -744,7 +752,16 @@ def download_release_payload(release_info: dict, dest_path: Path, progress_cb=No
 
 
 def apply_downloaded_update(downloaded_file: Path, remote_filename: str, save_before_exit_cb) -> None:
-    """다운로드된 .exe 또는 .zip을 검증 후 실행 파일과 원자적으로 교체하고 새 프로세스를 자동 재실행합니다."""
+    """다운로드된 업데이트 패키지를 검증 후 적용합니다(Windows .exe/.zip 자동 교체, macOS .dmg 다운로드 열기)."""
+    if sys.platform == "darwin":
+        downloads_dir = Path.home() / "Downloads"
+        downloads_dir.mkdir(parents=True, exist_ok=True)
+        target_pkg = downloads_dir / (Path(remote_filename).name or downloaded_file.name)
+        shutil.copy2(downloaded_file, target_pkg)
+        save_before_exit_cb(remote_filename)
+        subprocess.Popen(["open", str(target_pkg)], close_fds=True)
+        return
+
     if not IS_FROZEN:
         # 개발(.py) 모드에서는 pythonw.exe를 절대 덮어쓰지 않고, ZIP 내 스크립트 업데이트만 허용
         if zipfile.is_zipfile(downloaded_file):
@@ -2030,10 +2047,294 @@ def _ensure_visible_on_screens(x: int, y: int, w: int, h: int, WF) -> tuple[int,
     return (max(20, wa.Right - w - 28), max(20, wa.Top + 36))
 
 
+def run_macos_widget(initial_x: int | None = None, initial_y: int | None = None) -> None:
+    """macOS native WKWebView translucent 9:16 desktop widget via pywebview (Cocoa)."""
+    import webview
+
+    cfg = load_saved_config()
+    always_on_top = bool(cfg.get("alwaysOnTop", True))
+    api = WidgetApi()
+
+    saved_size = cfg.get("windowSize")
+    if (
+        isinstance(saved_size, list)
+        and len(saved_size) == 2
+        and os.environ.get("EL_WIDGET_IGNORE_SAVED_SIZE") != "1"
+    ):
+        init_w = max(276, int(saved_size[0]))
+        init_h = max(490, int(saved_size[1]))
+    else:
+        init_w, init_h = TARGET_W, TARGET_H
+
+    sx: int | None = int(initial_x) if initial_x is not None else None
+    sy: int | None = int(initial_y) if initial_y is not None else None
+    if sx is None or sy is None:
+        saved_pos = cfg.get("windowPos")
+        if isinstance(saved_pos, list) and len(saved_pos) == 2:
+            sx, sy = int(saved_pos[0]), int(saved_pos[1])
+
+    stop_evt = threading.Event()
+    win_holder: dict[str, object] = {"win": None}
+    login_wins: dict[str, object] = {}
+
+    def send_to_js(payload: dict) -> None:
+        w = win_holder.get("win")
+        if w is None:
+            return
+        try:
+            msg_json = json.dumps(payload, ensure_ascii=False)
+            js_arg = json.dumps(msg_json, ensure_ascii=False)
+            w.evaluate_js(f"window.__elDispatchHostMessage && window.__elDispatchHostMessage({js_arg})")
+        except Exception:
+            pass
+
+    api.attach_form(None, send_js_cb=send_to_js)
+
+    def persist_geometry() -> None:
+        w = win_holder.get("win")
+        if w is None:
+            return
+        try:
+            cur_cfg = load_saved_config()
+            cur_cfg["windowPos"] = [int(w.x), int(w.y)]
+            cur_cfg["windowSize"] = [int(w.width), int(w.height)]
+            save_config_file(cur_cfg)
+        except Exception:
+            pass
+
+    def close_win_threadsafe() -> None:
+        w = win_holder.get("win")
+        if w is None:
+            return
+        try:
+            persist_geometry()
+            w.destroy()
+        except Exception:
+            pass
+
+    def open_mac_login(pid: str, custom_url: str = "", custom_name: str = "", lang: str = "") -> dict:
+        clean_pid = (pid or "").strip().lower()
+        url = (custom_url or "").strip() if str(custom_url or "").strip().startswith(("https://", "http://")) else PLATFORM_LOGIN_URLS.get(clean_pid, "")
+        if not url:
+            cfg_tmp = load_saved_config()
+            for cp in (cfg_tmp.get("customPlatforms") or []):
+                if isinstance(cp, dict) and str(cp.get("id") or "").lower() == clean_pid and str(cp.get("url") or "").startswith(("https://", "http://")):
+                    url = str(cp["url"]).strip()
+                    if not custom_name:
+                        custom_name = str(cp.get("name") or "")
+                    break
+        if not url:
+            return {"ok": False, "error": f"unsupported-login-platform:{clean_pid}"}
+
+        eff_lang = (lang or "").strip().lower()
+        if eff_lang not in ("ko", "en"):
+            eff_lang = str(load_saved_config().get("lang") or "ko").lower()
+        p_name = (custom_name or "").strip() or PLATFORM_DISPLAY_NAMES.get(clean_pid, clean_pid)
+        if eff_lang == "en":
+            p_name = re.sub(r"^[가-힣]+\s*\(([^)]+)\)$", r"\1", p_name).replace("(공식)", "(Official)")
+
+        title = f"EL fair — {p_name} One-Time Sign-In" if eff_lang == "en" else f"EL fair — {p_name} 1회 로그인"
+        try:
+            existing = login_wins.get(clean_pid)
+            if existing is not None:
+                try:
+                    existing.restore()
+                    return {"ok": True, "platformId": clean_pid, "url": url}
+                except Exception:
+                    login_wins.pop(clean_pid, None)
+
+            dlg = webview.create_window(title, url=url, width=1020, height=740, resizable=True)
+            login_wins[clean_pid] = dlg
+
+            def _on_login_closed():
+                login_wins.pop(clean_pid, None)
+
+                def _bg_after():
+                    res = api.sync_all_wallets(target_subset=[clean_pid], allow_silent_wv=False)
+                    send_to_js({"event": "liveBalancesPushed", "data": res})
+
+                threading.Thread(target=_bg_after, daemon=True).start()
+
+            dlg.events.closed += _on_login_closed
+            return {"ok": True, "platformId": clean_pid, "url": url}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    class MacBridge:
+        def post_message(self, raw_json: str) -> None:
+            try:
+                msg = json.loads(raw_json)
+                if isinstance(msg, str):
+                    msg = json.loads(msg)
+            except Exception:
+                return
+            if not isinstance(msg, dict):
+                return
+
+            cmd = msg.get("cmd")
+            req_id = msg.get("reqId")
+            w = win_holder.get("win")
+
+            if cmd in ("drag", "resize"):
+                return
+            elif cmd == "resetSize":
+                if w is not None:
+                    try:
+                        w.resize(TARGET_W, TARGET_H)
+                        persist_geometry()
+                    except Exception:
+                        pass
+                if req_id:
+                    send_to_js({"reqId": req_id, "data": {"ok": True}})
+            elif cmd == "minimize":
+                if w is not None:
+                    try:
+                        w.minimize()
+                    except Exception:
+                        pass
+            elif cmd == "close":
+                close_win_threadsafe()
+            elif cmd == "setOnTop":
+                flag = bool(msg.get("value", True))
+                if w is not None:
+                    try:
+                        w.on_top = flag
+                    except Exception:
+                        pass
+                api.set_on_top(flag)
+                if req_id:
+                    send_to_js({"reqId": req_id, "data": {"ok": True, "onTop": flag}})
+            elif cmd == "openExternal":
+                res = api.open_external_url(str(msg.get("url") or ""))
+                if req_id:
+                    send_to_js({"reqId": req_id, "data": res})
+            elif cmd == "loginPlatform":
+                pid = str(msg.get("platformId") or "")
+                c_url = str(msg.get("url") or "")
+                c_name = str(msg.get("name") or "")
+                c_lang = str(msg.get("lang") or "")
+                res = open_mac_login(pid, custom_url=c_url, custom_name=c_name, lang=c_lang)
+                if req_id:
+                    send_to_js({"reqId": req_id, "data": res})
+            elif cmd == "saveState":
+                res = api.save_state(msg.get("state") or {})
+                if req_id:
+                    send_to_js({"reqId": req_id, "data": res})
+            elif cmd == "getState":
+                send_to_js({"reqId": req_id, "data": api.get_state()})
+            elif cmd == "syncDirect":
+                def _bg_direct():
+                    res = api.sync_direct()
+                    send_to_js({"reqId": req_id, "data": res})
+                threading.Thread(target=_bg_direct, daemon=True).start()
+            elif cmd in ("syncWallets", "syncBrowser"):
+                def _bg_wallets():
+                    res = api.sync_all_wallets(allow_silent_wv=False)
+                    send_to_js({"reqId": req_id, "data": res})
+                threading.Thread(target=_bg_wallets, daemon=True).start()
+            elif cmd == "reconnectPlatforms":
+                targets = msg.get("platforms") if isinstance(msg.get("platforms"), list) else None
+                def _bg_reconn():
+                    res = api.sync_all_wallets(target_subset=targets or None, allow_silent_wv=False)
+                    still_disc = [p for p in (res.get("disconnected") or []) if (not targets or p in targets)]
+                    if still_disc:
+                        open_mac_login(still_disc[0])
+                    send_to_js({"reqId": req_id, "data": res})
+                threading.Thread(target=_bg_reconn, daemon=True).start()
+            elif cmd == "checkUpdate":
+                def _bg_chk():
+                    info = api.check_remote_update_silent()
+                    if req_id:
+                        send_to_js({"reqId": req_id, "data": info or {"available": False}})
+                threading.Thread(target=_bg_chk, daemon=True).start()
+            elif cmd == "startUpdate":
+                def _bg_upd():
+                    def _on_prog(pct: int):
+                        send_to_js({"event": "updateProgress", "data": {"percent": pct}})
+                    res = api.perform_update(_on_prog, close_win_threadsafe)
+                    if req_id:
+                        send_to_js({"reqId": req_id, "data": res})
+                threading.Thread(target=_bg_upd, daemon=True).start()
+
+    def _bg_update_watcher() -> None:
+        if stop_evt.wait(2.5):
+            return
+        while not stop_evt.is_set():
+            info = api.check_remote_update_silent()
+            if info and info.get("available"):
+                send_to_js({"event": "updateAvailable", "data": info})
+            if stop_evt.wait(UPDATE_CHECK_INTERVAL_SEC):
+                break
+
+    def _bg_config_watcher() -> None:
+        last_rev = load_saved_config().get("externalRevision", 0)
+        while not stop_evt.wait(1.0):
+            try:
+                cur = load_saved_config()
+                rev = cur.get("externalRevision", 0)
+                if rev and rev != last_rev:
+                    last_rev = rev
+                    send_to_js({"event": "externalStateUpdated", "data": api.get_state()})
+            except Exception:
+                pass
+
+    def _bg_auto_sync_watcher() -> None:
+        while not stop_evt.wait(AUTO_SYNC_INTERVAL_SEC):
+            try:
+                res = api.sync_all_wallets(allow_silent_wv=False)
+                if res and (res.get("updates") or res.get("disconnected") is not None):
+                    send_to_js({"event": "liveBalancesPushed", "data": res})
+            except Exception:
+                pass
+
+    target_uri = UI_HTML.as_uri() + "?desktop=1&mac=1"
+    win_kwargs: dict[str, object] = {
+        "title": "EL fair",
+        "url": target_uri,
+        "width": init_w,
+        "height": init_h,
+        "min_size": (276, 490),
+        "frameless": True,
+        "easy_drag": False,
+        "transparent": True,
+        "resizable": True,
+        "on_top": always_on_top,
+        "js_api": MacBridge(),
+    }
+    if sx is not None and sy is not None:
+        win_kwargs["x"] = sx
+        win_kwargs["y"] = sy
+
+    win = webview.create_window(**win_kwargs)
+    win_holder["win"] = win
+
+    def _on_closed():
+        stop_evt.set()
+        persist_geometry()
+
+    win.events.closed += _on_closed
+
+    def _on_started():
+        threading.Thread(target=_bg_update_watcher, daemon=True).start()
+        threading.Thread(target=_bg_config_watcher, daemon=True).start()
+        threading.Thread(target=_bg_auto_sync_watcher, daemon=True).start()
+
+    wk_dir = LOCAL_DATA_DIR / "WKWebView_Data"
+    wk_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        webview.start(_on_started, private_mode=False, storage_path=str(wk_dir))
+    except TypeError:
+        webview.start(_on_started, private_mode=False)
+
+
 def run_desktop_widget(initial_x: int | None = None, initial_y: int | None = None) -> None:
     wait_pid_str = (os.environ.get("EL_WIDGET_WAIT_PID") or "").strip()
     if wait_pid_str.isdigit():
         _wait_for_pid_exit(int(wait_pid_str), timeout=15.0)
+
+    if sys.platform == "darwin":
+        run_macos_widget(initial_x=initial_x, initial_y=initial_y)
+        return
 
     try:
         import clr

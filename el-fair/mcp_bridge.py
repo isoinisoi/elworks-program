@@ -132,6 +132,11 @@ def get_config_dir() -> Path:
     override = (os.environ.get("EL_FAIR_CONFIG_DIR") or "").strip()
     if override:
         return Path(override).expanduser().resolve()
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "EL_fair"
+    if os.name != "nt":
+        xdg = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
+        return xdg / "EL_fair"
     local_base = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
     return local_base / "EL_fair"
 
@@ -158,6 +163,9 @@ def resolve_dreamina_bin() -> str | None:
     candidates = [
         Path.home() / "bin" / "dreamina-canvas.exe",
         Path.home() / "bin" / "dreamina-canvas",
+        Path.home() / ".local" / "bin" / "dreamina-canvas",
+        Path("/opt/homebrew/bin/dreamina-canvas"),
+        Path("/usr/local/bin/dreamina-canvas"),
         local_app / "Programs" / "dreamina-canvas" / "dreamina-canvas.exe",
     ]
     for c in candidates:
@@ -175,6 +183,7 @@ def scan_local_mcp_servers() -> list[dict]:
         ("claude-code", home / ".claude.json"),
         ("claude-settings", home / ".claude" / "settings.json"),
         ("claude-desktop", app_data / "Claude" / "claude_desktop_config.json"),
+        ("claude-desktop-mac", home / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json"),
         ("antigravity", home / ".gemini" / "antigravity" / "mcp_config.json"),
         ("gemini-cli", home / ".gemini" / "settings.json"),
         ("cursor", home / ".cursor" / "mcp.json"),

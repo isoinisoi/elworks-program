@@ -2161,9 +2161,15 @@
 
   <script>
     const IS_DESKTOP_HOST = window.location.search.includes("desktop=1");
+    const IS_MAC_HOST = window.location.search.includes("mac=1");
     if (IS_DESKTOP_HOST) {
       document.documentElement.classList.add("desktop-root");
       document.body.classList.add("desktop-mode");
+    }
+    if (IS_MAC_HOST) {
+      document.documentElement.classList.add("mac-host");
+      const dragBar = document.getElementById("titleDragBar");
+      if (dragBar) dragBar.classList.add("pywebview-drag-region");
     }
 
     const BASE_W = 414;
@@ -2188,62 +2194,75 @@
     window.addEventListener("resize", updateProportionalScale);
     updateProportionalScale();
 
-    /* Native WebView2 DirectComposition Bridge */
+    /* Native Desktop Bridge (Windows WebView2 DirectComposition + macOS WKWebView/pywebview) */
     const pendingReqs = new Map();
     let reqSeq = 1;
 
+    function hasHostBridge() {
+      return Boolean((window.chrome && window.chrome.webview) || (window.pywebview && window.pywebview.api));
+    }
+
+    function _handleHostMessage(raw) {
+      let msg = raw;
+      try {
+        if (typeof raw === "string") msg = JSON.parse(raw);
+      } catch {
+        return;
+      }
+      if (!msg) return;
+      if (msg.reqId && pendingReqs.has(msg.reqId)) {
+        const resolve = pendingReqs.get(msg.reqId);
+        pendingReqs.delete(msg.reqId);
+        resolve(msg.data);
+        return;
+      }
+      if (msg.event === "updateAvailable" && msg.data) {
+        showUpdateModal(msg.data);
+      } else if (msg.event === "updateProgress" && msg.data) {
+        updateDownloadProgress(msg.data.percent || 0);
+      } else if (msg.event === "externalStateUpdated" && msg.data) {
+        applySavedState(msg.data);
+        renderAll(true);
+      } else if (msg.event === "liveBalancesPushed" && msg.data) {
+        if (msg.data.updates) {
+          applyLiveBalanceUpdates(msg.data.updates);
+        }
+        if (Array.isArray(msg.data.connectedPlatforms)) {
+          state.connectedIds = msg.data.connectedPlatforms;
+        }
+        if (Array.isArray(msg.data.disconnected)) {
+          state.disconnectedIds = msg.data.disconnected;
+        }
+        if (msg.data.syncedAt) {
+          document.getElementById("syncTimeLabel").textContent = msg.data.syncedAt;
+        }
+        renderAll(true);
+      } else if (msg.event === "loginCompleted" && msg.data) {
+        if (msg.data.platformId && msg.data.entry) {
+          applyLiveBalanceUpdates({ [msg.data.platformId]: msg.data.entry });
+        }
+        if (Array.isArray(msg.data.connectedPlatforms)) {
+          state.connectedIds = msg.data.connectedPlatforms;
+        } else if (msg.data.platformId && !state.connectedIds.includes(msg.data.platformId)) {
+          state.connectedIds.push(msg.data.platformId);
+        }
+        if (Array.isArray(msg.data.disconnected)) {
+          state.disconnectedIds = msg.data.disconnected;
+        } else if (msg.data.platformId) {
+          state.disconnectedIds = (state.disconnectedIds || []).filter(x => x !== msg.data.platformId);
+        }
+        if (msg.data.syncedAt) {
+          document.getElementById("syncTimeLabel").textContent = msg.data.syncedAt;
+        }
+        persistDesktopState();
+        renderAll(true);
+      }
+    }
+
+    window.__elDispatchHostMessage = _handleHostMessage;
+
     if (window.chrome && window.chrome.webview) {
-      window.chrome.webview.addEventListener("message", (ev) => {
-        const msg = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
-        if (!msg) return;
-        if (msg.reqId && pendingReqs.has(msg.reqId)) {
-          const resolve = pendingReqs.get(msg.reqId);
-          pendingReqs.delete(msg.reqId);
-          resolve(msg.data);
-          return;
-        }
-        if (msg.event === "updateAvailable" && msg.data) {
-          showUpdateModal(msg.data);
-        } else if (msg.event === "updateProgress" && msg.data) {
-          updateDownloadProgress(msg.data.percent || 0);
-        } else if (msg.event === "externalStateUpdated" && msg.data) {
-          applySavedState(msg.data);
-          renderAll(true);
-        } else if (msg.event === "liveBalancesPushed" && msg.data) {
-          if (msg.data.updates) {
-            applyLiveBalanceUpdates(msg.data.updates);
-          }
-          if (Array.isArray(msg.data.connectedPlatforms)) {
-            state.connectedIds = msg.data.connectedPlatforms;
-          }
-          if (Array.isArray(msg.data.disconnected)) {
-            state.disconnectedIds = msg.data.disconnected;
-          }
-          if (msg.data.syncedAt) {
-            document.getElementById("syncTimeLabel").textContent = msg.data.syncedAt;
-          }
-          renderAll(true);
-        } else if (msg.event === "loginCompleted" && msg.data) {
-          if (msg.data.platformId && msg.data.entry) {
-            applyLiveBalanceUpdates({ [msg.data.platformId]: msg.data.entry });
-          }
-          if (Array.isArray(msg.data.connectedPlatforms)) {
-            state.connectedIds = msg.data.connectedPlatforms;
-          } else if (msg.data.platformId && !state.connectedIds.includes(msg.data.platformId)) {
-            state.connectedIds.push(msg.data.platformId);
-          }
-          if (Array.isArray(msg.data.disconnected)) {
-            state.disconnectedIds = msg.data.disconnected;
-          } else if (msg.data.platformId) {
-            state.disconnectedIds = (state.disconnectedIds || []).filter(x => x !== msg.data.platformId);
-          }
-          if (msg.data.syncedAt) {
-            document.getElementById("syncTimeLabel").textContent = msg.data.syncedAt;
-          }
-          persistDesktopState();
-          renderAll(true);
-        }
-      });
+      window.chrome.webview.addEventListener("message", (ev) => _handleHostMessage(ev.data));
     }
 
     function hostPost(payload) {
@@ -2251,15 +2270,28 @@
         window.chrome.webview.postMessage(payload);
         return true;
       }
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.post_message === "function") {
+        try {
+          window.pywebview.api.post_message(JSON.stringify(payload));
+          return true;
+        } catch {
+          return false;
+        }
+      }
       return false;
     }
 
     function hostCall(cmd, extra = {}, timeoutMs = 65000) {
-      if (window.chrome && window.chrome.webview) {
+      if (hasHostBridge()) {
         const reqId = "r" + (reqSeq++);
         return new Promise((resolve) => {
           pendingReqs.set(reqId, resolve);
-          window.chrome.webview.postMessage({ cmd, reqId, ...extra });
+          const sent = hostPost({ cmd, reqId, ...extra });
+          if (!sent) {
+            pendingReqs.delete(reqId);
+            resolve(null);
+            return;
+          }
           setTimeout(() => {
             if (pendingReqs.has(reqId)) {
               pendingReqs.delete(reqId);
@@ -2273,7 +2305,7 @@
 
     function openExternalUrl(url) {
       if (!url) return;
-      if (window.chrome && window.chrome.webview) {
+      if (hasHostBridge()) {
         hostCall("openExternal", { url });
       } else {
         window.open(url, "_blank", "noopener,noreferrer");
@@ -5341,7 +5373,15 @@
     renderAll(false);
 
     (async () => {
-      if (window.chrome && window.chrome.webview) {
+      if (IS_DESKTOP_HOST && !hasHostBridge()) {
+        await new Promise((resolve) => {
+          let done = false;
+          const finish = () => { if (!done) { done = true; resolve(); } };
+          window.addEventListener("pywebviewready", finish, { once: true });
+          setTimeout(finish, 3500);
+        });
+      }
+      if (hasHostBridge()) {
         const saved = await hostCall("getState", {}, 8000);
         if (saved) {
           applySavedState(saved);

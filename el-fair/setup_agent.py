@@ -225,6 +225,20 @@ def launch_widget_detached() -> dict:
         except Exception:
             pass
 
+    if sys.platform == "darwin":
+        mac_apps = [
+            Path("/Applications/EL fair.app"),
+            Path.home() / "Applications" / "EL fair.app",
+            APP_DIR / "EL fair.app",
+        ]
+        for app_bundle in mac_apps:
+            if app_bundle.is_dir():
+                subprocess.Popen(["open", "-a", str(app_bundle)], close_fds=True)
+                return {"launched": True, "pid": 0, "target": str(app_bundle)}
+        cmd = [sys.executable, "-B", str(APP_DIR / "widget_app.py")]
+        p = subprocess.Popen(cmd, cwd=str(APP_DIR), close_fds=True, start_new_session=True)
+        return {"launched": True, "pid": p.pid, "target": " ".join(cmd)}
+
     # Fallback detached Popen
     cmd = [str(target_exe)] if (target_exe and target_exe.is_file()) else [sys.executable, "-B", str(APP_DIR / "widget_app.py")]
     flags = (NO_WINDOW | 0x00000008) if os.name == "nt" else 0

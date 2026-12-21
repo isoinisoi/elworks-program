@@ -16,7 +16,6 @@ from __future__ import annotations
 import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import ctypes
-from ctypes import wintypes
 import datetime as dt
 import http.cookiejar
 import json
@@ -26,6 +25,9 @@ import threading
 import time
 import urllib.error
 import urllib.request
+
+if os.name == "nt":
+    from ctypes import wintypes
 
 from mcp_bridge import extract_balance_from_payload
 
@@ -78,11 +80,12 @@ PLATFORM_COOKIE_ORIGINS: dict[str, tuple[str, ...]] = {
 # Windows DPAPI Local Encryption (tied to current Windows user account)
 # ==============================================================================
 
-class _DATA_BLOB(ctypes.Structure):
-    _fields_ = [
-        ("cbData", wintypes.DWORD),
-        ("pbData", ctypes.POINTER(ctypes.c_char)),
-    ]
+if os.name == "nt":
+    class _DATA_BLOB(ctypes.Structure):
+        _fields_ = [
+            ("cbData", wintypes.DWORD),
+            ("pbData", ctypes.POINTER(ctypes.c_char)),
+        ]
 
 
 def _dpapi_encrypt(raw_bytes: bytes) -> bytes:
@@ -143,6 +146,11 @@ def save_vault(vault_path: Path, data: dict) -> bool:
             enc = _dpapi_encrypt(raw)
             tmp = vault_path.with_suffix(".bin.tmp")
             tmp.write_bytes(enc)
+            if os.name != "nt":
+                try:
+                    os.chmod(str(tmp), 0o600)
+                except Exception:
+                    pass
             os.replace(str(tmp), str(vault_path))
             return True
         except Exception:
