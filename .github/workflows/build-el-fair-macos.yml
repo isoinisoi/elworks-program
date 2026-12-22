@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'el-fair/**'
+      - '!el-fair/pricing.json'
       - '.github/workflows/build-el-fair-macos.yml'
 
 concurrency:
@@ -19,26 +20,29 @@ jobs:
   ensure-release:
     runs-on: ubuntu-latest
     steps:
-      - name: Ensure Release el-fair-v1.1.0 exists
+      - name: Ensure Release el-fair-v1.2.0 exists
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ! gh release view el-fair-v1.1.0 --repo ${{ github.repository }} >/dev/null 2>&1; then
+          if ! gh release view el-fair-v1.2.0 --repo ${{ github.repository }} >/dev/null 2>&1; then
             cat << 'EOF' > rel_notes.md
-          ## EL fair v1.1.0 — Windows 11 & macOS (MIT)
+          ## EL fair v1.2.0 — Windows 11 & macOS (Free / No Commercial Sale · 상업적 판매 금지)
 
-          ### What's New
-          - **Windows 11 & macOS Native Releases**: Standalone `EL_fair_v1.1.exe` + `EL_fair_v1.1_macOS.dmg` with built-in GitHub Releases auto-update check.
-          - **Creator Power Mode (Hidden)**: Type `cpp` + `Enter` anywhere while focused to reveal per-platform CPP checkboxes and a translucent side-docked homework checklist (supports both manual entry and AI agent CLI sync).
+          > **License Notice / 라이선스 고지**: Free for personal & creator use, modification, and non-commercial sharing. **Commercial sale, resale, or paid bundling is strictly prohibited (상업적 판매 및 유료 재배포 금지).** See [`LICENSE`](https://github.com/isoinisoi/elworks-program/blob/main/LICENSE).
+
+          ### What's New in v1.2.0
+          - **Silent Live Rate Card Auto-Sync (`pricing.json`)**: Platform plans, discount campaigns, and new model rates automatically sync silently in the background from `el-fair/pricing.json` without reinstalling or restarting the app.
+          - **Live ZCRE Rate Card v82 Update**: Added `Seedance 2.6 Flash` (20% Off), updated `Seedance 2.6`, `Muse Video 2`, `PixVerse V7`, `Kling 3.0`, `Wan 3.0 / Prime` (65% Off), `HappyWAN / Prime` (36% Off), `Veo 3.1 Fast` (4K added), `MiniMax H3`, and `Creator` / `Starter` monthly tiers.
+          - **Background MCP Safety Guard**: Prevents interactive `mcp-remote` OAuth browser popups during background sync.
 
           ### Download
-          - **Windows 11**: `EL_fair_v1.1.exe` (SmartScreen: **More info (추가 정보)** → **Run anyway (실행)**)
-          - **macOS (Apple Silicon)**: `EL_fair_v1.1_macOS.dmg` → drag `EL fair.app` to `Applications` (First launch: **Right-Click → Open (우클릭 → 열기)**, or `xattr -cr "/Applications/EL fair.app"`)
+          - **Windows 11**: `EL_fair_v1.2.exe` (SmartScreen: **More info (추가 정보)** → **Run anyway (실행)**)
+          - **macOS (Apple Silicon)**: `EL_fair_v1.2_macOS.dmg` → drag `EL fair.app` to `Applications` (First launch: **Right-Click → Open (우클릭 → 열기)**, or `xattr -cr "/Applications/EL fair.app"`)
           EOF
             sed -i 's/^          //' rel_notes.md
-            gh release create el-fair-v1.1.0 \
+            gh release create el-fair-v1.2.0 \
               --repo ${{ github.repository }} \
-              --title "EL fair v1.1.0 (Windows 11 & macOS)" \
+              --title "EL fair v1.2.0 (Windows 11 & macOS)" \
               --notes-file rel_notes.md \
               --latest
           fi
@@ -61,35 +65,36 @@ jobs:
           python -m pip install --upgrade pip
           pip install pywebview pyinstaller
 
-      - name: Smoke-test Windows imports
+      - name: Smoke-test Windows imports & pricing loader
         shell: pwsh
         run: |
-          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.1.exe', widget_app.BUILD_RELEASE_FILENAME; print('WIN_SMOKE_OK')"
+          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.2.exe', widget_app.BUILD_RELEASE_FILENAME; p = widget_app.load_cached_or_bundled_pricing(); assert p and 'zcre' in p['platforms']; print('WIN_SMOKE_OK', p['version'])"
 
-      - name: Build EL_fair_v1.1.exe
+      - name: Build EL_fair_v1.2.exe
         shell: pwsh
         run: |
           $wvLib = python -c "import webview, pathlib; print(pathlib.Path(webview.__file__).resolve().parent / 'lib')"
           pyinstaller --noconfirm --clean --onefile --windowed `
-            --name "EL_fair_v1.1" `
+            --name "EL_fair_v1.2" `
             --icon "el-fair/widget_icon.ico" `
             --paths "el-fair" `
             --add-data "el-fair/widget_ui.html;." `
             --add-data "el-fair/widget_icon.ico;." `
+            --add-data "el-fair/pricing.json;." `
             --add-data "$wvLib;webview_lib" `
             --hidden-import clr `
             --hidden-import mcp_bridge `
             --hidden-import session_vault `
             --hidden-import setup_agent `
             el-fair/widget_app.py
-          Get-Item dist/EL_fair_v1.1.exe
+          Get-Item dist/EL_fair_v1.2.exe
 
-      - name: Upload Windows EXE to Release el-fair-v1.1.0
+      - name: Upload Windows EXE to Release el-fair-v1.2.0
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload el-fair-v1.1.0 dist/EL_fair_v1.1.exe --clobber
+          gh release upload el-fair-v1.2.0 dist/EL_fair_v1.2.exe --clobber
 
   build-macos:
     needs: ensure-release
@@ -110,7 +115,7 @@ jobs:
 
       - name: Smoke-test macOS imports & generate .icns icon
         run: |
-          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.1_macOS.dmg', widget_app.BUILD_RELEASE_FILENAME; print('MACOS_SMOKE_OK')"
+          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.2_macOS.dmg', widget_app.BUILD_RELEASE_FILENAME; p = widget_app.load_cached_or_bundled_pricing(); assert p and 'zcre' in p['platforms']; print('MACOS_SMOKE_OK', p['version'])"
           python -c "from PIL import Image; img = Image.open('el-fair/widget_icon.ico').convert('RGBA').resize((512, 512), Image.LANCZOS); img.save('el-fair/widget_icon.icns', format='ICNS')"
 
       - name: Build EL fair.app bundle
@@ -122,6 +127,7 @@ jobs:
             --paths "el-fair" \
             --add-data "el-fair/widget_ui.html:." \
             --add-data "el-fair/widget_icon.ico:." \
+            --add-data "el-fair/pricing.json:." \
             --hidden-import webview \
             --hidden-import webview.platforms.cocoa \
             --hidden-import objc \
@@ -134,17 +140,17 @@ jobs:
             el-fair/widget_app.py
           test -d "dist/EL fair.app"
 
-      - name: Package EL_fair_v1.1_macOS.dmg
+      - name: Package EL_fair_v1.2_macOS.dmg
         run: |
-          rm -rf dmg_stage EL_fair_v1.1_macOS.dmg
+          rm -rf dmg_stage EL_fair_v1.2_macOS.dmg
           mkdir -p dmg_stage
           cp -R "dist/EL fair.app" dmg_stage/
           ln -s /Applications dmg_stage/Applications
-          hdiutil create -volname "EL fair v1.1" -srcfolder dmg_stage -ov -format UDZO EL_fair_v1.1_macOS.dmg
-          ls -lh EL_fair_v1.1_macOS.dmg
+          hdiutil create -volname "EL fair v1.2" -srcfolder dmg_stage -ov -format UDZO EL_fair_v1.2_macOS.dmg
+          ls -lh EL_fair_v1.2_macOS.dmg
 
-      - name: Upload macOS DMG to Release el-fair-v1.1.0
+      - name: Upload macOS DMG to Release el-fair-v1.2.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload el-fair-v1.1.0 EL_fair_v1.1_macOS.dmg --clobber
+          gh release upload el-fair-v1.2.0 EL_fair_v1.2_macOS.dmg --clobber
