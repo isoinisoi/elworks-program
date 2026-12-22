@@ -693,6 +693,25 @@ def cmd_cpp_remove(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_sync_pricing(_args: argparse.Namespace) -> int:
+    from widget_app import fetch_and_cache_remote_pricing, PRICING_CACHE_PATH
+    cfg = load_cfg()
+    changed, remote = fetch_and_cache_remote_pricing(cfg)
+    if not remote:
+        print(json.dumps({"ok": False, "error": "remote-pricing-fetch-failed"}, ensure_ascii=False))
+        return 1
+    save_cfg(cfg)  # Bump externalRevision so live widget hot-reloads immediately
+    print(json.dumps({
+        "ok": True,
+        "changed": changed,
+        "version": remote.get("version"),
+        "updatedAt": remote.get("updatedAt"),
+        "platformsCount": len(remote.get("platforms") or {}),
+        "cachePath": str(PRICING_CACHE_PATH),
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="EL fair — Agent Auto-Installer & Live Credit Bridge")
     sub = p.add_subparsers(dest="subcmd", required=True)
@@ -748,6 +767,7 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--delete-custom", action="store_true", help="Permanently delete if custom platform")
 
     sub.add_parser("sync", help="Trigger immediate balance sync across configured API/CLI/MCP/WebView2 vault sessions")
+    sub.add_parser("sync-pricing", help="Fetch latest remote pricing.json and hot-reload the running widget without restart")
 
     sub.add_parser("install-skill", help="Install post-generation sync skill into ~/.agents/skills and ~/.claude/skills")
     sub.add_parser("launch", help="Launch EL fair desktop widget detached")
@@ -785,6 +805,7 @@ def main() -> int:
         "add-platform": cmd_add_platform,
         "remove-platform": cmd_remove_platform,
         "sync": cmd_sync,
+        "sync-pricing": cmd_sync_pricing,
         "install-skill": cmd_install_skill,
         "launch": cmd_launch,
         "cpp-status": cmd_cpp_status,
