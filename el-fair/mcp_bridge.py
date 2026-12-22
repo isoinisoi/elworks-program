@@ -394,6 +394,10 @@ def call_stdio_mcp_tool(server_spec: dict, tool_name: str, arguments: dict | Non
     if not cmd:
         return None
     args = [str(a) for a in (server_spec.get("args") or [])]
+    # Never invoke mcp-remote from background sync: when OAuth tokens expire without a refresh_token
+    # (e.g., Dropshot), mcp-remote forcibly opens a new default browser window for interactive login.
+    if "mcp-remote" in str(cmd).lower() or any("mcp-remote" in a.lower() for a in args):
+        return None
     env = os.environ.copy()
     for k, v in (server_spec.get("env") or {}).items():
         if isinstance(v, str):
