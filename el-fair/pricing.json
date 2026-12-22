@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "2026.12.22.1",
-  "updatedAt": "2026-12-22T23:20:00+09:00",
-  "note": "ZCRE rate_card_version 82 live sync (Seedance 2.6 / 2.6 Flash 20% off, Muse 2, PixVerse V7, Kling 3.0, Wan 3.0 65% off, Veo 3.1 Fast 4K, MiniMax H3)",
+  "version": "2026.12.23.1",
+  "updatedAt": "2026-12-23T00:57:51+09:00",
+  "note": "Live ZCRE rate_card_version 83 auto-discovered (Seedance 2.6 Flash 480p/720p/1080p 20% off, Seedance 2.6, Muse 2, PixVerse V7, Kling 3.0, Wan 3.0 65% off, Veo 3.1 Fast 4K, MiniMax H3)",
   "fxKrw": 1450,
   "modelCatalog": [
     {
@@ -28,6 +28,7 @@
       "famLabel": "Seedance 계열",
       "maxDur": 30,
       "res": [
+        "480p",
         "720p",
         "1080p"
       ],
@@ -208,7 +209,8 @@
       "res": [
         "480p",
         "720p",
-        "1080p"
+        "1080p",
+        "4K"
       ],
       "vref": true,
       "desc": "해피완 프라임 · 고속 상위 모델 (최대 45초)"
@@ -571,118 +573,291 @@
       ],
       "models": {
         "seedance-2.6": {
-          "rates": {
-            "720p": 30.4,
-            "1080p": 74.6,
-            "4K": 121.4
-          },
-          "baseAdd": {
-            "720p": 1,
-            "1080p": 4,
-            "4K": 5
-          },
           "vrefSwitchRates": {
             "720p": 18.3,
             "1080p": 44.6,
             "4K": 75.3
+          },
+          "rates": {
+            "720p": 30.45,
+            "1080p": 74.6,
+            "4K": 121.4
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 30.45,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 74.6,
+              "beforeBase": 3.5,
+              "disc": 0.0
+            },
+            "4K": {
+              "beforeRate": 121.4,
+              "beforeBase": 4.5,
+              "disc": 0.0
+            }
+          },
+          "baseAdd": {
+            "1080p": 4,
+            "4K": 5
           }
         },
         "seedance-2.6-flash": {
+          "vrefSwitchRates": {
+            "720p": 5.9,
+            "1080p": 11.8,
+            "480p": 2.5
+          },
           "rates": {
-            "720p": 9.8,
+            "480p": 4.2,
+            "720p": 9.85,
             "1080p": 19.4
           },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 5.45,
+              "beforeBase": 0.0,
+              "disc": 0.2
+            },
+            "720p": {
+              "beforeRate": 12.25,
+              "beforeBase": 0.0,
+              "disc": 0.2
+            },
+            "1080p": {
+              "beforeRate": 24.4,
+              "beforeBase": 1.5,
+              "disc": 0.2
+            }
+          },
           "baseAdd": {
-            "720p": 1,
+            "480p": 2,
             "1080p": 3
           },
           "beforeRates": {
-            "720p": 12.3,
-            "1080p": 24.6
-          },
-          "vrefSwitchRates": {
-            "720p": 5.9,
-            "1080p": 11.8
+            "480p": 5.45,
+            "720p": 12.25,
+            "1080p": 24.4
           },
           "tag": "20% 할인"
         },
         "seedance-2.5": {
           "rates": {
             "480p": 12.2,
-            "720p": 27.8,
+            "720p": 27.85,
             "1080p": 68.2,
             "4K": 109.6
           },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 12.2,
+              "beforeBase": 1.5,
+              "disc": 0.0
+            },
+            "720p": {
+              "beforeRate": 27.85,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 68.2,
+              "beforeBase": 3.5,
+              "disc": 0.0
+            },
+            "4K": {
+              "beforeRate": 109.6,
+              "beforeBase": 4.5,
+              "disc": 0.0
+            }
+          },
           "baseAdd": {
             "480p": 2,
-            "720p": 1,
             "1080p": 4,
             "4K": 5
           }
         },
         "seedance-2.5-flash": {
           "rates": {
-            "480p": 8.2,
-            "720p": 18.2
+            "480p": 8.15,
+            "720p": 18.25
           },
-          "baseAdd": {
-            "720p": 1
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 8.15,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "720p": {
+              "beforeRate": 18.25,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "seedance-2.0": {
           "rates": {
-            "480p": 8.5,
-            "720p": 18.2,
-            "1080p": 45,
-            "4K": 93.4
+            "480p": 8.45,
+            "720p": 18.15,
+            "1080p": 44.95,
+            "4K": 93.35
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 8.45,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "720p": {
+              "beforeRate": 18.15,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 44.95,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "4K": {
+              "beforeRate": 93.35,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "seedance-2.0-fast": {
           "rates": {
-            "480p": 6.8,
-            "720p": 14.6
+            "480p": 6.75,
+            "720p": 14.55
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 6.75,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "720p": {
+              "beforeRate": 14.55,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "seedance-2.0-mini": {
           "rates": {
-            "480p": 4.3,
-            "720p": 9.1
+            "480p": 4.25,
+            "720p": 9.05
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 4.25,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "720p": {
+              "beforeRate": 9.05,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "kling-4.5-preview": {
           "rates": {
-            "480p": 5.9,
-            "1080p": 23.7
+            "480p": 5.85,
+            "1080p": 23.65
           },
-          "tag": "45초 초안·본편"
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 5.85,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 23.65,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
+          }
         },
         "kling-4.0": {
           "rates": {
-            "720p": 14.7,
-            "1080p": 22,
-            "2K": 26.4,
-            "4K": 43.9
+            "720p": 14.65,
+            "1080p": 21.95,
+            "2K": 26.2,
+            "4K": 43.85
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 16.75,
+              "beforeBase": 0.0,
+              "disc": 0.13
+            },
+            "1080p": {
+              "beforeRate": 25.15,
+              "beforeBase": 0.0,
+              "disc": 0.13
+            },
+            "2K": {
+              "beforeRate": 30.25,
+              "beforeBase": 0.0,
+              "disc": 0.13
+            },
+            "4K": {
+              "beforeRate": 50.35,
+              "beforeBase": 0.0,
+              "disc": 0.13
+            }
+          },
+          "baseAdd": {
+            "2K": 2
           },
           "beforeRates": {
-            "720p": 16.8,
-            "1080p": 25.2,
-            "2K": 30.3,
-            "4K": 50.4
+            "720p": 16.75,
+            "1080p": 25.15,
+            "2K": 30.25,
+            "4K": 50.35
           },
           "tag": "13% 할인"
         },
         "kling-4.0-omni": {
           "rates": {
-            "720p": 8.8,
-            "1080p": 13.3,
-            "2K": 15.9,
-            "4K": 43.9
+            "720p": 8.6,
+            "1080p": 13.25,
+            "2K": 15.85,
+            "4K": 43.85
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 10.05,
+              "beforeBase": 0.0,
+              "disc": 0.13
+            },
+            "1080p": {
+              "beforeRate": 15.15,
+              "beforeBase": 0.0,
+              "disc": 0.13
+            },
+            "2K": {
+              "beforeRate": 18.15,
+              "beforeBase": 0.0,
+              "disc": 0.13
+            },
+            "4K": {
+              "beforeRate": 50.35,
+              "beforeBase": 0.0,
+              "disc": 0.13
+            }
+          },
+          "baseAdd": {
+            "720p": 2
           },
           "beforeRates": {
-            "720p": 10.1,
-            "1080p": 15.2,
-            "2K": 18.2,
-            "4K": 50.4
+            "720p": 10.05,
+            "1080p": 15.15,
+            "2K": 18.15,
+            "4K": 50.35
           },
           "tag": "13% 할인"
         },
@@ -706,156 +881,386 @@
           }
         },
         "happywan": {
-          "rates": {
-            "480p": 3.9,
-            "720p": 7.7,
-            "1080p": 15.4
-          },
-          "beforeRates": {
-            "480p": 6,
-            "720p": 12,
-            "1080p": 24
-          },
           "vrefAddRates": {
             "480p": 3.9,
             "720p": 7.7,
             "1080p": 15.4
           },
+          "rates": {
+            "480p": 3.85,
+            "720p": 7.65,
+            "1080p": 15.35
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 5.95,
+              "beforeBase": 0.0,
+              "disc": 0.36
+            },
+            "720p": {
+              "beforeRate": 11.95,
+              "beforeBase": 0.0,
+              "disc": 0.36
+            },
+            "1080p": {
+              "beforeRate": 23.95,
+              "beforeBase": 0.0,
+              "disc": 0.36
+            }
+          },
+          "beforeRates": {
+            "480p": 5.95,
+            "720p": 11.95,
+            "1080p": 23.95
+          },
           "tag": "36% 할인"
         },
         "happywan-prime": {
-          "rates": {
-            "480p": 5.3,
-            "720p": 10.8,
-            "1080p": 21.6
-          },
-          "beforeRates": {
-            "480p": 8.2,
-            "720p": 16.8,
-            "1080p": 33.6
-          },
           "vrefAddRates": {
             "480p": 3.4,
             "720p": 6.6,
             "1080p": 13.2
           },
+          "rates": {
+            "480p": 5.25,
+            "720p": 10.75,
+            "1080p": 21.55,
+            "4K": 39.15
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 8.15,
+              "beforeBase": 0.0,
+              "disc": 0.36
+            },
+            "720p": {
+              "beforeRate": 16.75,
+              "beforeBase": 0.0,
+              "disc": 0.36
+            },
+            "1080p": {
+              "beforeRate": 33.55,
+              "beforeBase": 0.0,
+              "disc": 0.36
+            },
+            "4K": {
+              "beforeRate": 61.15,
+              "beforeBase": 0.0,
+              "disc": 0.36
+            }
+          },
+          "beforeRates": {
+            "480p": 8.15,
+            "720p": 16.75,
+            "1080p": 33.55,
+            "4K": 61.15
+          },
           "tag": "36% 할인"
         },
         "wan-3.0": {
-          "rates": {
-            "480p": 2.1,
-            "720p": 4.2,
-            "1080p": 8.4
-          },
-          "beforeRates": {
-            "480p": 6,
-            "720p": 12,
-            "1080p": 24
-          },
           "vrefAddRates": {
             "480p": 2.1,
             "720p": 4.2,
             "1080p": 8.4
+          },
+          "rates": {
+            "480p": 2.05,
+            "720p": 4.15,
+            "1080p": 8.35
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 5.95,
+              "beforeBase": 0.0,
+              "disc": 0.65
+            },
+            "720p": {
+              "beforeRate": 11.95,
+              "beforeBase": 0.0,
+              "disc": 0.65
+            },
+            "1080p": {
+              "beforeRate": 23.95,
+              "beforeBase": 0.0,
+              "disc": 0.65
+            }
+          },
+          "beforeRates": {
+            "480p": 5.95,
+            "720p": 11.95,
+            "1080p": 23.95
           },
           "tag": "65% 할인"
         },
         "wan-3.0-prime": {
-          "rates": {
-            "480p": 2.9,
-            "720p": 5.9,
-            "1080p": 11.8
-          },
-          "beforeRates": {
-            "480p": 8.2,
-            "720p": 16.8,
-            "1080p": 33.6
-          },
           "vrefAddRates": {
             "480p": 2.9,
             "720p": 5.9,
             "1080p": 11.8
+          },
+          "rates": {
+            "480p": 2.85,
+            "720p": 5.85,
+            "1080p": 11.75
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 8.15,
+              "beforeBase": 0.0,
+              "disc": 0.65
+            },
+            "720p": {
+              "beforeRate": 16.75,
+              "beforeBase": 0.0,
+              "disc": 0.65
+            },
+            "1080p": {
+              "beforeRate": 33.55,
+              "beforeBase": 0.0,
+              "disc": 0.65
+            }
+          },
+          "beforeRates": {
+            "480p": 8.15,
+            "720p": 16.75,
+            "1080p": 33.55
           },
           "tag": "65% 할인"
         },
         "happyhorse-1.0": {
           "rates": {
-            "720p": 16.8,
-            "1080p": 33.6
+            "720p": 16.75,
+            "1080p": 33.55
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 16.75,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 33.55,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "vivix-w1.2": {
-          "rates": {
-            "720p": 0.6,
-            "1080p": 1.2,
-            "2K": 1.8
-          },
           "vrefAddRates": {
             "720p": 6,
             "1080p": 9,
             "2K": 12
           },
-          "tag": "초저가"
+          "rates": {
+            "720p": 0.55,
+            "1080p": 1.15,
+            "2K": 1.75
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 0.55,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 1.15,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "2K": {
+              "beforeRate": 1.75,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
+          }
         },
         "muse-video-2": {
-          "rates": {
-            "720p": 9.6
-          },
           "vrefAddRates": {
             "720p": 9.6
+          },
+          "rates": {
+            "720p": 9.55
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 9.55,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "pixverse-v7": {
-          "rates": {
-            "480p": 4.3,
-            "720p": 8.6,
-            "1080p": 17.1,
-            "2K": 32
-          },
           "vrefAddRates": {
             "480p": 4.3,
             "720p": 8.6,
             "1080p": 17.1,
             "2K": 32
+          },
+          "rates": {
+            "480p": 4.25,
+            "720p": 8.55,
+            "1080p": 17.05,
+            "2K": 31.95
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 4.25,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "720p": {
+              "beforeRate": 8.55,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 17.05,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "2K": {
+              "beforeRate": 31.95,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "pika-h3-flex": {
-          "rates": {
-            "480p": 1.2,
-            "720p": 2.4,
-            "1080p": 4.3,
-            "2K": 4.9,
-            "4K": 9.8
-          },
           "vrefAddRates": {
             "480p": 1.2,
             "720p": 2.4,
             "1080p": 4.3,
             "2K": 4.9,
             "4K": 9.8
+          },
+          "rates": {
+            "480p": 1.15,
+            "720p": 2.35,
+            "1080p": 4.25,
+            "2K": 4.85,
+            "4K": 9.6
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 1.15,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "720p": {
+              "beforeRate": 2.35,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 4.25,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "2K": {
+              "beforeRate": 4.85,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "4K": {
+              "beforeRate": 9.6,
+              "beforeBase": 1.5,
+              "disc": 0.0
+            }
+          },
+          "baseAdd": {
+            "4K": 2
           }
         },
         "veo-3.1": {
           "rates": {
-            "720p": 48,
-            "1080p": 48,
-            "4K": 72
+            "720p": 47.94,
+            "1080p": 47.94,
+            "4K": 71.94
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 47.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 47.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "4K": {
+              "beforeRate": 71.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           },
           "noAudioRates": {
-            "720p": 24,
-            "1080p": 24,
-            "4K": 48
+            "720p": 23.94,
+            "1080p": 23.94,
+            "4K": 47.94
+          },
+          "zcreNoAudioFormula": {
+            "720p": {
+              "beforeRate": 23.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 23.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "4K": {
+              "beforeRate": 47.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "veo-3.1-fast": {
           "rates": {
-            "720p": 18,
-            "1080p": 18,
-            "4K": 42
+            "720p": 17.94,
+            "1080p": 17.94,
+            "4K": 41.94
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 17.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 17.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "4K": {
+              "beforeRate": 41.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           },
           "noAudioRates": {
-            "720p": 12,
-            "1080p": 12,
-            "4K": 36
+            "720p": 11.94,
+            "1080p": 11.94,
+            "4K": 35.94
+          },
+          "zcreNoAudioFormula": {
+            "720p": {
+              "beforeRate": 11.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 11.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "4K": {
+              "beforeRate": 35.94,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "gemini-omni-1.2-flash": {
@@ -865,72 +1270,176 @@
             "1080p": 15.6,
             "4K": 31.4
           },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 3.6,
+              "beforeBase": 3.5,
+              "disc": 0.0
+            },
+            "720p": {
+              "beforeRate": 10.4,
+              "beforeBase": 4.5,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 15.6,
+              "beforeBase": 4.5,
+              "disc": 0.0
+            },
+            "4K": {
+              "beforeRate": 31.4,
+              "beforeBase": 3.5,
+              "disc": 0.0
+            }
+          },
           "baseAdd": {
             "480p": 4,
             "720p": 5,
             "1080p": 5,
             "4K": 4
-          },
-          "tag": "하위=360p"
+          }
         },
         "minimax-h3": {
-          "rates": {
-            "720p": 7.5,
-            "2K": 16.3
-          },
-          "beforeRates": {
-            "720p": 37.5,
-            "2K": 81.2
-          },
           "vrefAddRates": {
             "720p": 7.5,
             "2K": 16.3
+          },
+          "rates": {
+            "720p": 7.45,
+            "2K": 16.25
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 37.45,
+              "beforeBase": 0.0,
+              "disc": 0.8
+            },
+            "2K": {
+              "beforeRate": 81.15,
+              "beforeBase": 0.0,
+              "disc": 0.8
+            }
+          },
+          "beforeRates": {
+            "720p": 37.45,
+            "2K": 81.15
           },
           "tag": "80% 할인"
         },
         "minimax-h3-max": {
           "rates": {
-            "480p": 6,
-            "720p": 9.6,
-            "1080p": 19.2
+            "720p": 9.55
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 9.55,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "vega-1.5-pro": {
           "rates": {
-            "720p": 17.6,
-            "1080p": 38.3,
-            "2K": 94.1,
-            "4K": 103.6
+            "720p": 17.55,
+            "1080p": 38.25,
+            "2K": 94.05,
+            "4K": 103.55
+          },
+          "zcreFormula": {
+            "720p": {
+              "beforeRate": 21.95,
+              "beforeBase": 0.0,
+              "disc": 0.2
+            },
+            "1080p": {
+              "beforeRate": 47.75,
+              "beforeBase": 0.0,
+              "disc": 0.2
+            },
+            "2K": {
+              "beforeRate": 117.55,
+              "beforeBase": 0.0,
+              "disc": 0.2
+            },
+            "4K": {
+              "beforeRate": 129.35,
+              "beforeBase": 0.0,
+              "disc": 0.2
+            }
           },
           "beforeRates": {
-            "720p": 22,
-            "1080p": 47.8,
-            "2K": 117.6,
-            "4K": 129.4
+            "720p": 21.95,
+            "1080p": 47.75,
+            "2K": 117.55,
+            "4K": 129.35
           },
           "tag": "20% 할인"
         },
         "magi-2": {
           "rates": {
-            "1080p": 5.8
+            "1080p": 5.6
+          },
+          "zcreFormula": {
+            "1080p": {
+              "beforeRate": 7.65,
+              "beforeBase": 0.0,
+              "disc": 0.25
+            }
+          },
+          "baseAdd": {
+            "1080p": 2
           },
           "beforeRates": {
-            "1080p": 7.7
+            "1080p": 7.65
           },
           "tag": "25% 할인"
         },
         "grok-video-1.5": {
           "rates": {
-            "480p": 9.6,
-            "720p": 16.8,
-            "1080p": 30
+            "480p": 9.55,
+            "720p": 16.75,
+            "1080p": 29.95
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 9.55,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "720p": {
+              "beforeRate": 16.75,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 29.95,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         },
         "grok-video-1.5-lite": {
           "rates": {
-            "480p": 2.4,
-            "720p": 3.6,
-            "1080p": 16.8
+            "480p": 2.37,
+            "720p": 3.55,
+            "1080p": 16.75
+          },
+          "zcreFormula": {
+            "480p": {
+              "beforeRate": 2.37,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "720p": {
+              "beforeRate": 3.55,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            },
+            "1080p": {
+              "beforeRate": 16.75,
+              "beforeBase": 0.0,
+              "disc": 0.0
+            }
           }
         }
       }
@@ -3269,5 +3778,7 @@
         }
       }
     }
-  }
+  },
+  "zcreRateCardVersion": 83,
+  "zcreEnabledSig": "17bbe537d4"
 }
