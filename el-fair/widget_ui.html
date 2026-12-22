@@ -2650,6 +2650,13 @@
         }
         persistDesktopState();
         renderAll(true);
+        if (msg.data.platformId === "zcre") {
+          hostCall("syncPricing", { force: true }, 45000).then((pr) => {
+            if (pr && pr.pricing && applyRemotePricing(pr.pricing)) {
+              renderAll(true);
+            }
+          }).catch(() => {});
+        }
       } else if (msg.event === "remotePricingUpdated" && msg.data) {
         if (applyRemotePricing(msg.data)) {
           renderAll(true);
@@ -4178,7 +4185,7 @@
       if (gSlider) gSlider.setAttribute("aria-label", en ? "Background translucency" : "바탕 반투명 농도 조절");
 
       const syncBtn = document.getElementById("btnRefreshSync");
-      if (syncBtn) syncBtn.title = en ? "Sync live balances across joined platforms" : "가입 플랫폼 실시간 잔액 전체 동기화";
+      if (syncBtn) syncBtn.title = en ? "Sync live balances & model rates (F5)" : "가입 플랫폼 실시간 잔액 및 신규 화질·단가 전체 동기화 (F5)";
       const syncLbl = document.getElementById("syncTimeLabel");
       if (syncLbl && (syncLbl.textContent === "동기화" || syncLbl.textContent === "Sync")) {
         syncLbl.textContent = en ? "Sync" : "동기화";
@@ -4510,7 +4517,18 @@
       if (dur > meta.maxDur) return { ok: false, why: trWhy(`최대 ${meta.maxDur}초`), walletFiat, unitUsd, unitInfo };
 
       const activeRateTable = (!audioOn && m.noAudioRates) ? m.noAudioRates : m.rates;
+      const activeFormulaTable = (!audioOn && m.zcreNoAudioFormula) ? m.zcreNoAudioFormula : m.zcreFormula;
       if (!activeRateTable || activeRateTable[res] === undefined) {
+        if (Array.isArray(m.pendingAuthRes) && m.pendingAuthRes.includes(res)) {
+          return {
+            ok: false,
+            needLoginPid: p.id,
+            why: isEn() ? "Sign in once for live rate →" : "1회 로그인 시 단가 실시간 조회 →",
+            walletFiat,
+            unitUsd,
+            unitInfo
+          };
+        }
         const avail = m.rates ? Object.keys(m.rates).join("·") : "";
         return { ok: false, why: trWhy(avail ? `${res} 없음(${avail})` : "해상도 미지원"), walletFiat, unitUsd, unitInfo };
       }
@@ -4531,6 +4549,10 @@
         } else {
           return { ok: false, why: trWhy("참조영상 단가 미공개"), walletFiat, unitUsd, unitInfo };
         }
+      } else if (activeFormulaTable && activeFormulaTable[res]) {
+        const fm = activeFormulaTable[res];
+        const rawBefore = Math.ceil((fm.beforeBase || 0) + dur * fm.beforeRate - 1e-9);
+        credits = fm.disc > 0 ? Math.ceil(rawBefore * (1 - fm.disc) - 1e-9) : rawBefore;
       } else if (m.baseAdd && m.baseAdd[res] !== undefined) {
         credits = Math.ceil(m.baseAdd[res] + dur * basePerSec);
       } else {
@@ -4546,7 +4568,11 @@
       const clipFiat = calcFiatFromCredits(credits, unitUsd, p.unit);
 
       let strikeFiat = null;
-      if (!vref && m.beforeRates && m.beforeRates[res] !== undefined) {
+      if (!vref && activeFormulaTable && activeFormulaTable[res] && activeFormulaTable[res].disc > 0) {
+        const fm = activeFormulaTable[res];
+        const rawBefore = Math.ceil((fm.beforeBase || 0) + dur * fm.beforeRate - 1e-9);
+        strikeFiat = calcFiatFromCredits(rawBefore, unitUsd, p.unit);
+      } else if (!vref && m.beforeRates && m.beforeRates[res] !== undefined) {
         strikeFiat = calcFiatFromCredits(dur * m.beforeRates[res], unitUsd, p.unit);
       } else if (p.regularUnitUsd && activePlan.isPromoCap && unitUsd < p.regularUnitUsd - 1e-6) {
         strikeFiat = calcFiatFromCredits(credits, p.regularUnitUsd, p.unit);
@@ -4794,6 +4820,7 @@
         row.dataset.id = p.id;
 
         if (!q.ok) {
+          const needLoginStyle = q.needLoginPid ? "color:var(--accent); text-decoration:underline; cursor:pointer;" : "color:var(--ink-3);";
           row.innerHTML = `
             <div class="rk-left">
               <div class="rk-title-line">
@@ -4803,9 +4830,16 @@
               </div>
             </div>
             <div class="rk-right">
-              <span style="font-size:10px; font-weight:600; color:var(--ink-3);">${q.why}</span>
+              <span style="font-size:10px; font-weight:600; ${needLoginStyle}">${q.why}</span>
             </div>
           `;
+          if (q.needLoginPid) {
+            row.style.cursor = "pointer";
+            row.style.opacity = "0.95";
+            row.addEventListener("click", () => {
+              hostCall("loginPlatform", { platformId: q.needLoginPid, lang: state.lang }).catch(() => {});
+            });
+          }
         } else {
           const freeTag = q.webFree ? `<span class="inline-tag tag-free">${t("웹 $0 무제한", "Web $0 Unlimited")}</span>` : "";
           const tagCls = q.tagKind === "cap" ? "tag-cap" : "tag-sale";
@@ -5810,7 +5844,7 @@
     /* Unified Full 8-Platform Sync (Fast Direct <1s -> Full Browser Session Sync) */
     let syncInFlight = false;
 
-    async function runFullSync(triggerFullBrowser = true) {
+    async function runFullSync(triggerFullBrowser = true, forcePricing = false) {
       if (syncInFlight) return;
       syncInFlight = true;
       const topBtn = document.getElementById("btnRefreshSync");
@@ -5824,6 +5858,17 @@
         tabBtn.disabled = true;
       }
 
+      const pricingPromise = hasHostBridge()
+        ? hostCall("syncPricing", { force: Boolean(forcePricing) }, 45000)
+            .then((pr) => {
+              if (pr && pr.pricing && applyRemotePricing(pr.pricing)) {
+                renderAll(true);
+              }
+              return pr;
+            })
+            .catch(() => null)
+        : Promise.resolve(null);
+
       try {
         const directRes = await hostCall("syncDirect", {}, 15000);
         if (directRes && directRes.updates) {
@@ -5833,7 +5878,10 @@
         }
 
         if (triggerFullBrowser) {
-          const fullRes = await hostCall("syncWallets", {}, 70000);
+          const [fullRes] = await Promise.all([
+            hostCall("syncWallets", {}, 70000),
+            pricingPromise
+          ]);
           if (fullRes) {
             if (Array.isArray(fullRes.connectedPlatforms)) {
               state.connectedIds = fullRes.connectedPlatforms;
@@ -5858,8 +5906,11 @@
               renderAll(false);
             }
           }
-        } else if (directRes) {
-          lbl.textContent = directRes.syncedAt || t("완료", "Done");
+        } else {
+          await pricingPromise;
+          if (directRes) {
+            lbl.textContent = directRes.syncedAt || t("완료", "Done");
+          }
         }
       } finally {
         topBtn.classList.remove("syncing");
@@ -6084,8 +6135,8 @@
     });
 
     document.getElementById("btnLangToggle").addEventListener("click", () => toggleLanguage());
-    document.getElementById("btnRefreshSync").addEventListener("click", () => runFullSync(true));
-    document.getElementById("btnBrowserWalletSync").addEventListener("click", () => runFullSync(true));
+    document.getElementById("btnRefreshSync").addEventListener("click", () => runFullSync(true, true));
+    document.getElementById("btnBrowserWalletSync").addEventListener("click", () => runFullSync(true, true));
 
     ["inPayCurrency", "inPaidUsd", "inGrantedCredits", "inCurrentBal", "inSeedanceRate"].forEach(id => {
       document.getElementById(id).addEventListener("input", updateDerivedPreview);
@@ -6254,6 +6305,11 @@
     let fxToggleTimer = null;
 
     document.addEventListener("keydown", (e) => {
+      if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && (e.key === "r" || e.key === "R"))) {
+        e.preventDefault();
+        runFullSync(true, true);
+        return;
+      }
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
 
