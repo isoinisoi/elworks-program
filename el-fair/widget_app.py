@@ -1,4 +1,4 @@
-"""EL fair — Open-Source Edition (MIT License).
+"""EL fair — Open-Source Edition (Free / No Commercial Sale).
 
 - 9:16 Windows 11 DirectComposition translucent glass desktop widget (100% opaque typography)
 - Universal API / CLI / MCP / Built-in WebView2 balance bridge for Carbon, Neon, Claude Code, and Codex
@@ -47,6 +47,7 @@ from session_vault import (
     save_vault,
     sync_web_wallets_native,
 )
+from zcre_live_pricing import discover_live_zcre_pricing, sort_res_list
 
 sys.dont_write_bytecode = True
 
@@ -217,6 +218,49 @@ def save_config_file(data: dict) -> bool:
         return False
 
 
+def _pricing_version_sort_key(item: dict) -> tuple[str, int, str]:
+    ver = str(item.get("version") or "")
+    base_ver = ver.split("+", 1)[0]
+    has_live = 1 if "+" in ver else 0
+    return (base_ver, has_live, ver)
+
+
+def write_pricing_cache(payload: dict) -> None:
+    PRICING_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = PRICING_CACHE_PATH.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(str(tmp), str(PRICING_CACHE_PATH))
+
+
+def _overlay_cached_live_zcre(remote: dict, prev: dict | None) -> dict:
+    """Preserves live-discovered ZCRE rates/resolutions from local cache when merging remote pricing.json."""
+    if not isinstance(prev, dict) or not isinstance(remote, dict):
+        return remote
+    prev_rc = prev.get("zcreRateCardVersion")
+    rem_rc = remote.get("zcreRateCardVersion")
+    prev_cat = {str(m["id"]): m for m in (prev.get("modelCatalog") or []) if isinstance(m, dict) and m.get("id")}
+    rem_cat_list = remote.setdefault("modelCatalog", [])
+    rem_cat_ids = {str(m["id"]) for m in rem_cat_list if isinstance(m, dict) and m.get("id")}
+
+    for m in rem_cat_list:
+        if isinstance(m, dict) and m.get("id") in prev_cat:
+            merged_res = sort_res_list(set(m.get("res") or []) | set(prev_cat[m["id"]].get("res") or []))
+            if merged_res:
+                m["res"] = merged_res
+    for cid, pm in prev_cat.items():
+        if cid not in rem_cat_ids:
+            rem_cat_list.append(pm)
+
+    if isinstance(prev_rc, int) and (not isinstance(rem_rc, int) or prev_rc >= rem_rc):
+        remote["zcreRateCardVersion"] = prev_rc
+        if prev.get("zcreEnabledSig"):
+            remote["zcreEnabledSig"] = prev["zcreEnabledSig"]
+        prev_zm = ((prev.get("platforms") or {}).get("zcre") or {}).get("models")
+        if isinstance(prev_zm, dict) and prev_zm:
+            remote.setdefault("platforms", {}).setdefault("zcre", {})["models"] = prev_zm
+    return remote
+
+
 def load_cached_or_bundled_pricing() -> dict | None:
     """로컬 캐시된 최신 원격 단가표(pricing_cache.json) 또는 내장 pricing.json 중 최신본을 반환합니다."""
     candidates: list[dict] = []
@@ -231,7 +275,7 @@ def load_cached_or_bundled_pricing() -> dict | None:
             pass
     if not candidates:
         return None
-    candidates.sort(key=lambda item: str(item.get("version") or ""), reverse=True)
+    candidates.sort(key=_pricing_version_sort_key, reverse=True)
     return candidates[0]
 
 
@@ -258,12 +302,10 @@ def fetch_and_cache_remote_pricing(cfg: dict | None = None, timeout: float = 8.0
 
         prev = load_cached_or_bundled_pricing()
         prev_ver = str((prev or {}).get("version") or "")
+        remote = _overlay_cached_live_zcre(remote, prev)
         new_ver = str(remote.get("version") or "")
 
-        PRICING_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        tmp = PRICING_CACHE_PATH.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(remote, ensure_ascii=False, indent=2), encoding="utf-8")
-        os.replace(str(tmp), str(PRICING_CACHE_PATH))
+        write_pricing_cache(remote)
 
         changed = bool(new_ver and new_ver != prev_ver) or (prev is None)
         return changed, remote
@@ -978,11 +1020,41 @@ class WidgetApi:
             cfg["remotePricing"] = pricing_payload
         return cfg
 
-    def sync_remote_pricing_silent(self) -> dict | None:
+    def sync_live_pricing(self, force: bool = False) -> dict:
+        """1) GitHub pricing.json 동기화 + 2) 지크(ZCRE) 실시간 신규 화질·모델·요금표 직접 조회·캐시."""
         cfg = load_saved_config()
-        changed, remote = fetch_and_cache_remote_pricing(cfg)
-        if remote and (changed or self._send_js_cb is not None):
-            return {"changed": changed, "pricing": remote}
+        prev = load_cached_or_bundled_pricing()
+        prev_ver = str((prev or {}).get("version") or "")
+        rem_chg, remote = fetch_and_cache_remote_pricing(cfg)
+        working = remote if isinstance(remote, dict) else (prev or {})
+        z_chg = False
+        if working:
+            try:
+                z_chg, working = discover_live_zcre_pricing(
+                    vault_path=VAULT_PATH,
+                    base_pricing=working,
+                    wv_get_cookies_cb=self._wv_get_cookies if self._form is not None else None,
+                    wv_upsert_cookies_cb=self._wv_upsert_cookies if self._form is not None else None,
+                    force=force,
+                )
+                if z_chg or rem_chg:
+                    write_pricing_cache(working)
+            except Exception:
+                pass
+        new_ver = str((working or {}).get("version") or "")
+        changed = bool(rem_chg or z_chg or (new_ver and new_ver != prev_ver))
+        return {
+            "ok": bool(working),
+            "changed": changed,
+            "version": new_ver,
+            "zcreRateCardVersion": (working or {}).get("zcreRateCardVersion"),
+            "pricing": working if working else None,
+        }
+
+    def sync_remote_pricing_silent(self) -> dict | None:
+        res = self.sync_live_pricing(force=False)
+        if res.get("pricing") and (res.get("changed") or self._send_js_cb is not None):
+            return {"changed": bool(res.get("changed")), "pricing": res["pricing"]}
         return None
 
     def save_state(self, state: dict) -> dict:
@@ -1023,7 +1095,23 @@ class WidgetApi:
             return
         try:
             vault = load_vault(VAULT_PATH)
-            cks = vault.get("cookies") or []
+            conn_pids = set(vault.get("wvConnectedPlatforms") or [])
+            allowed_domains: list[str] = []
+            for pid in conn_pids:
+                for u in PLATFORM_COOKIE_ORIGINS.get(pid, ()):
+                    host = urllib.parse.urlparse(u).hostname or ""
+                    if host:
+                        allowed_domains.append(host.lower())
+            cks = [
+                c for c in (vault.get("cookies") or [])
+                if isinstance(c, dict)
+                and not (str(c.get("name") or "").startswith("__client_uat") and str(c.get("value") or "") == "0")
+                and any(
+                    str(c.get("domain") or "").lstrip(".").lower().endswith(ad)
+                    or ad.endswith(str(c.get("domain") or "").lstrip(".").lower())
+                    for ad in allowed_domains
+                )
+            ]
             if cks:
                 self._form.UpsertCookiesJson(json.dumps(cks, ensure_ascii=False))
         except Exception:
@@ -1254,6 +1342,12 @@ class WidgetApi:
                     "syncedAt": synced_at,
                 },
             })
+            if pid == "zcre":
+                def _bg_zcre_rates() -> None:
+                    pr = self.sync_live_pricing(force=True)
+                    if pr.get("pricing") and self._send_js_cb is not None:
+                        self._send_js_cb({"event": "remotePricingUpdated", "data": pr["pricing"]})
+                threading.Thread(target=_bg_zcre_rates, daemon=True).start()
 
     def open_platform_login(self, platform_id: str, custom_url: str = "", custom_name: str = "", lang: str = "") -> dict:
         pid = (platform_id or "").strip().lower()
@@ -2333,6 +2427,13 @@ def run_macos_widget(initial_x: int | None = None, initial_y: int | None = None)
                     res = api.sync_all_wallets(allow_silent_wv=False)
                     send_to_js({"reqId": req_id, "data": res})
                 threading.Thread(target=_bg_wallets, daemon=True).start()
+            elif cmd == "syncPricing":
+                force_flag = bool(msg.get("force", False))
+                def _bg_pricing():
+                    res = api.sync_live_pricing(force=force_flag)
+                    if req_id:
+                        send_to_js({"reqId": req_id, "data": res})
+                threading.Thread(target=_bg_pricing, daemon=True).start()
             elif cmd == "reconnectPlatforms":
                 targets = msg.get("platforms") if isinstance(msg.get("platforms"), list) else None
                 def _bg_reconn():
@@ -2362,9 +2463,9 @@ def run_macos_widget(initial_x: int | None = None, initial_y: int | None = None)
             return
         while not stop_evt.is_set():
             try:
-                _, remote = fetch_and_cache_remote_pricing(load_saved_config())
-                if remote:
-                    send_to_js({"event": "remotePricingUpdated", "data": remote})
+                res = api.sync_live_pricing(force=False)
+                if res.get("pricing"):
+                    send_to_js({"event": "remotePricingUpdated", "data": res["pricing"]})
             except Exception:
                 pass
             if stop_evt.wait(PRICING_SYNC_INTERVAL_SEC):
@@ -2598,14 +2699,14 @@ def run_desktop_widget(initial_x: int | None = None, initial_y: int | None = Non
                 pass
 
         def _bg_pricing_watcher() -> None:
-            # 시작 1.5초 후 GitHub Raw pricing.json 무음 반영 -> 이후 30분마다 조용히 갱신 (재설치·팝업 없음)
+            # 시작 1.5초 후 GitHub pricing.json + 지크 실시간 화질·단가 무음 반영 -> 이후 30분마다 조용히 갱신 (재설치·팝업 없음)
             if stop_evt.wait(1.5):
                 return
             while not stop_evt.is_set():
                 try:
-                    _, remote = fetch_and_cache_remote_pricing(load_saved_config())
-                    if remote:
-                        send_to_js({"event": "remotePricingUpdated", "data": remote})
+                    res = api.sync_live_pricing(force=False)
+                    if res.get("pricing"):
+                        send_to_js({"event": "remotePricingUpdated", "data": res["pricing"]})
                 except Exception:
                     pass
                 if stop_evt.wait(PRICING_SYNC_INTERVAL_SEC):
@@ -2738,6 +2839,13 @@ def run_desktop_widget(initial_x: int | None = None, initial_y: int | None = Non
                     res = api.sync_all_wallets(allow_silent_wv=True)
                     send_to_js({"reqId": req_id, "data": res})
                 threading.Thread(target=_bg_wallets, daemon=True).start()
+            elif cmd == "syncPricing":
+                force_flag = bool(msg.get("force", False))
+                def _bg_pricing():
+                    res = api.sync_live_pricing(force=force_flag)
+                    if req_id:
+                        send_to_js({"reqId": req_id, "data": res})
+                threading.Thread(target=_bg_pricing, daemon=True).start()
             elif cmd == "reconnectPlatforms":
                 targets = msg.get("platforms") if isinstance(msg.get("platforms"), list) else None
                 def _bg_reconn():
