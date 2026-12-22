@@ -1,0 +1,3273 @@
+{
+  "schemaVersion": 1,
+  "version": "2026.12.22.1",
+  "updatedAt": "2026-12-22T23:20:00+09:00",
+  "note": "ZCRE rate_card_version 82 live sync (Seedance 2.6 / 2.6 Flash 20% off, Muse 2, PixVerse V7, Kling 3.0, Wan 3.0 65% off, Veo 3.1 Fast 4K, MiniMax H3)",
+  "fxKrw": 1450,
+  "modelCatalog": [
+    {
+      "id": "seedance-2.6",
+      "name": "Seedance 2.6",
+      "short": "Seedance 2.6",
+      "fam": "seedance",
+      "famLabel": "Seedance 계열",
+      "maxDur": 30,
+      "res": [
+        "720p",
+        "1080p",
+        "4K"
+      ],
+      "vref": true,
+      "desc": "최신 플래그십 · 8곳 전원 입점 · 최대 30초 · 50개 참조"
+    },
+    {
+      "id": "seedance-2.6-flash",
+      "name": "Seedance 2.6 Flash",
+      "short": "2.6 Flash",
+      "fam": "seedance",
+      "famLabel": "Seedance 계열",
+      "maxDur": 30,
+      "res": [
+        "720p",
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "고속·저비용 Seedance 2.6 Flash (지크 20% 할인 · 최대 30초)"
+    },
+    {
+      "id": "seedance-2.5",
+      "name": "Seedance 2.5",
+      "short": "2.5",
+      "fam": "seedance",
+      "famLabel": "Seedance 계열",
+      "maxDur": 30,
+      "res": [
+        "480p",
+        "720p",
+        "1080p",
+        "4K"
+      ],
+      "vref": true,
+      "desc": "멀티모달 30초 · 4K · 드리미나 웹 $0 무제한 지원"
+    },
+    {
+      "id": "seedance-2.5-flash",
+      "name": "Seedance 2.5 Flash",
+      "short": "2.5 Flash",
+      "fam": "seedance",
+      "famLabel": "Seedance 계열",
+      "maxDur": 30,
+      "res": [
+        "480p",
+        "720p"
+      ],
+      "vref": true,
+      "desc": "고속 Seedance 2.5 · 웹 720p 무제한 지원"
+    },
+    {
+      "id": "seedance-2.0",
+      "name": "Seedance 2.0",
+      "short": "Seedance 2.0",
+      "fam": "seedance",
+      "famLabel": "Seedance 계열",
+      "maxDur": 15,
+      "res": [
+        "480p",
+        "720p",
+        "1080p",
+        "4K"
+      ],
+      "vref": true,
+      "desc": "4K 지원 표준 Seedance 2.0"
+    },
+    {
+      "id": "seedance-2.0-fast",
+      "name": "Seedance 2.0 Fast",
+      "short": "2.0 Fast",
+      "fam": "seedance",
+      "famLabel": "Seedance 계열",
+      "maxDur": 15,
+      "res": [
+        "480p",
+        "720p"
+      ],
+      "vref": true,
+      "desc": "빠른 생성 속도의 Seedance 2.0"
+    },
+    {
+      "id": "seedance-2.0-mini",
+      "name": "Seedance 2.0 Mini",
+      "short": "2.0 Mini",
+      "fam": "seedance",
+      "famLabel": "Seedance 계열",
+      "maxDur": 15,
+      "res": [
+        "480p",
+        "720p"
+      ],
+      "vref": true,
+      "desc": "저비용 경량 Seedance 2.0 Mini"
+    },
+    {
+      "id": "kling-4.5-preview",
+      "name": "Kling 4.5 Preview",
+      "short": "Kling 4.5",
+      "fam": "kling",
+      "famLabel": "Kling 계열",
+      "maxDur": 45,
+      "res": [
+        "480p",
+        "1080p"
+      ],
+      "vref": false,
+      "desc": "최장 45초 · 480p 초안 & 1080p 본생성"
+    },
+    {
+      "id": "kling-4.0",
+      "name": "Kling 4.0",
+      "short": "Kling 4.0",
+      "fam": "kling",
+      "famLabel": "Kling 계열",
+      "maxDur": 30,
+      "res": [
+        "720p",
+        "1080p",
+        "2K",
+        "4K"
+      ],
+      "vref": true,
+      "desc": "첫·끝 프레임 및 참조 비디오 정밀 연출"
+    },
+    {
+      "id": "kling-4.0-omni",
+      "name": "Kling 4.0 Omni",
+      "short": "Kling 4 Omni",
+      "fam": "kling",
+      "famLabel": "Kling 계열",
+      "maxDur": 20,
+      "res": [
+        "720p",
+        "1080p",
+        "2K",
+        "4K"
+      ],
+      "vref": true,
+      "desc": "Kling 4.0 Omni / Flash 고속 레퍼런스"
+    },
+    {
+      "id": "kling-3.0",
+      "name": "Kling 3.0",
+      "short": "Kling 3.0",
+      "fam": "kling",
+      "famLabel": "Kling 계열",
+      "maxDur": 15,
+      "res": [
+        "720p",
+        "1080p",
+        "4K"
+      ],
+      "vref": false,
+      "hasAudioToggle": true,
+      "desc": "액션·물리 표현 (사운드 OFF 시 33% 절감)"
+    },
+    {
+      "id": "kling-3-motion",
+      "name": "Kling 3 모션컨트롤",
+      "short": "Kling 모션",
+      "fam": "kling",
+      "famLabel": "Kling 계열",
+      "maxDur": 15,
+      "res": [
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "참조 비디오 동작을 캐릭터 이미지에 전이"
+    },
+    {
+      "id": "happywan",
+      "name": "HappyWAN",
+      "short": "HappyWAN",
+      "fam": "wan",
+      "famLabel": "HappyWAN · Wan 계열",
+      "maxDur": 45,
+      "res": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "해피완 일반 · 최대 45초 + 네이티브 사운드"
+    },
+    {
+      "id": "happywan-prime",
+      "name": "HappyWAN Prime",
+      "short": "WAN Prime",
+      "fam": "wan",
+      "famLabel": "HappyWAN · Wan 계열",
+      "maxDur": 45,
+      "res": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "해피완 프라임 · 고속 상위 모델 (최대 45초)"
+    },
+    {
+      "id": "wan-3.0",
+      "name": "Wan 3.0",
+      "short": "Wan 3.0",
+      "fam": "wan",
+      "famLabel": "HappyWAN · Wan 계열",
+      "maxDur": 30,
+      "res": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "최대 30초 가성비 멀티모달 영상·사운드"
+    },
+    {
+      "id": "wan-3.0-prime",
+      "name": "Wan 3.0 Prime",
+      "short": "Wan 3.0 Prime",
+      "fam": "wan",
+      "famLabel": "HappyWAN · Wan 계열",
+      "maxDur": 30,
+      "res": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "고속 생성용 Wan 3.0 Prime"
+    },
+    {
+      "id": "happyhorse-1.0",
+      "name": "HappyHorse 1.0",
+      "short": "HappyHorse",
+      "fam": "wan",
+      "famLabel": "HappyWAN · Wan 계열",
+      "maxDur": 15,
+      "res": [
+        "720p",
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "Alibaba 레퍼런스 특화 영상 모델"
+    },
+    {
+      "id": "vivix-w1.2",
+      "name": "Vivix W1.2",
+      "short": "Vivix W1.2",
+      "fam": "featured",
+      "famLabel": "Vivix · Muse · PixVerse",
+      "maxDur": 15,
+      "res": [
+        "720p",
+        "1080p",
+        "2K"
+      ],
+      "vref": true,
+      "desc": "초저단가 고속 생성 · 이미지·음성·영상 참조"
+    },
+    {
+      "id": "muse-video-2",
+      "name": "Meta Muse Video 2",
+      "short": "Muse 2",
+      "fam": "featured",
+      "famLabel": "Vivix · Muse · PixVerse",
+      "maxDur": 30,
+      "res": [
+        "720p"
+      ],
+      "vref": true,
+      "desc": "Meta Muse 720p · 사운드 동시 생성 (최대 30초)"
+    },
+    {
+      "id": "pixverse-v7",
+      "name": "PixVerse V7",
+      "short": "PixVerse V7",
+      "fam": "featured",
+      "famLabel": "Vivix · Muse · PixVerse",
+      "maxDur": 60,
+      "res": [
+        "480p",
+        "720p",
+        "1080p",
+        "2K"
+      ],
+      "vref": true,
+      "desc": "최장 60초 원샷 · 최대 2K · 정밀 타이밍"
+    },
+    {
+      "id": "pika-h3-flex",
+      "name": "Pika H3 Flex",
+      "short": "Pika H3 Flex",
+      "fam": "featured",
+      "famLabel": "Vivix · Muse · PixVerse",
+      "maxDur": 15,
+      "res": [
+        "480p",
+        "720p",
+        "1080p",
+        "2K",
+        "4K"
+      ],
+      "vref": true,
+      "desc": "480p 초안부터 4K 마무리까지 (720p=768p)"
+    },
+    {
+      "id": "veo-3.1",
+      "name": "Veo 3.1",
+      "short": "Veo 3.1",
+      "fam": "others",
+      "famLabel": "Google · MiniMax · Grok · 기타",
+      "maxDur": 8,
+      "res": [
+        "720p",
+        "1080p",
+        "4K"
+      ],
+      "vref": false,
+      "hasAudioToggle": true,
+      "desc": "Google 플래그십 (사운드 OFF 시 최대 50% 절감)"
+    },
+    {
+      "id": "veo-3.1-fast",
+      "name": "Veo 3.1 Fast",
+      "short": "Veo 3.1 Fast",
+      "fam": "others",
+      "famLabel": "Google · MiniMax · Grok · 기타",
+      "maxDur": 8,
+      "res": [
+        "720p",
+        "1080p",
+        "4K"
+      ],
+      "vref": false,
+      "hasAudioToggle": true,
+      "desc": "고속 Google Veo 3.1 (사운드 OFF 할인 지원)"
+    },
+    {
+      "id": "gemini-omni-1.2-flash",
+      "name": "Gemini Omni 1.2",
+      "short": "Gemini Omni",
+      "fam": "others",
+      "famLabel": "Google · MiniMax · Grok · 기타",
+      "maxDur": 15,
+      "res": [
+        "480p",
+        "720p",
+        "1080p",
+        "4K"
+      ],
+      "vref": true,
+      "desc": "Google Omni Flash (하위 화질은 360p 과금)"
+    },
+    {
+      "id": "minimax-h3",
+      "name": "MiniMax H3",
+      "short": "MiniMax H3",
+      "fam": "others",
+      "famLabel": "Google · MiniMax · Grok · 기타",
+      "maxDur": 15,
+      "res": [
+        "720p",
+        "2K"
+      ],
+      "vref": true,
+      "desc": "MiniMax 멀티 레퍼런스 (768p · 2K)"
+    },
+    {
+      "id": "minimax-h3-max",
+      "name": "MiniMax H3 Max",
+      "short": "H3 Max",
+      "fam": "others",
+      "famLabel": "Google · MiniMax · Grok · 기타",
+      "maxDur": 15,
+      "res": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "장면 디렉팅 강화 상위 모델 (720p=768p)"
+    },
+    {
+      "id": "vega-1.5-pro",
+      "name": "WAND Vega 1.5 Pro",
+      "short": "Vega 1.5 Pro",
+      "fam": "others",
+      "famLabel": "Google · MiniMax · Grok · 기타",
+      "maxDur": 30,
+      "res": [
+        "480p",
+        "720p",
+        "1080p",
+        "2K",
+        "4K"
+      ],
+      "vref": true,
+      "desc": "Tencent 멀티 레퍼런스 플래그십 영상"
+    },
+    {
+      "id": "magi-2",
+      "name": "MAGI-2",
+      "short": "MAGI-2",
+      "fam": "others",
+      "famLabel": "Google · MiniMax · Grok · 기타",
+      "maxDur": 30,
+      "res": [
+        "1080p"
+      ],
+      "vref": false,
+      "desc": "최대 30초 1080p 네이티브 사운드"
+    },
+    {
+      "id": "grok-video-1.5",
+      "name": "Grok Video 1.5",
+      "short": "Grok 1.5",
+      "fam": "others",
+      "famLabel": "Google · Runway · Luma · 기타",
+      "maxDur": 15,
+      "res": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "xAI Grok Imagine 시작·끝·참조 영상"
+    },
+    {
+      "id": "grok-video-1.5-lite",
+      "name": "Grok 1.5 Lite",
+      "short": "Grok 1.5 Lite",
+      "fam": "others",
+      "famLabel": "Google · Runway · Luma · 기타",
+      "maxDur": 15,
+      "res": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "vref": false,
+      "desc": "xAI 경량 초저가 Grok Imagine 영상"
+    },
+    {
+      "id": "runway-gen-4",
+      "name": "Runway Gen-4",
+      "short": "Runway Gen-4",
+      "fam": "others",
+      "famLabel": "Google · Runway · Luma · 기타",
+      "maxDur": 10,
+      "res": [
+        "720p",
+        "1080p",
+        "4K"
+      ],
+      "vref": true,
+      "desc": "Runway 공식 플래그십 시네마틱 영상 모델"
+    },
+    {
+      "id": "luma-ray-2",
+      "name": "Luma Ray 2",
+      "short": "Luma Ray 2",
+      "fam": "others",
+      "famLabel": "Google · Runway · Luma · 기타",
+      "maxDur": 10,
+      "res": [
+        "720p",
+        "1080p",
+        "4K"
+      ],
+      "vref": true,
+      "desc": "Luma Dream Machine Ray 2 물리·카메라 모션"
+    },
+    {
+      "id": "vidu-q3",
+      "name": "Vidu Q3",
+      "short": "Vidu Q3",
+      "fam": "others",
+      "famLabel": "Google · Runway · Luma · 기타",
+      "maxDur": 16,
+      "res": [
+        "720p",
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "Vidu 멀티 레퍼런스 일관성 특화 영상 모델"
+    },
+    {
+      "id": "sora-2",
+      "name": "Sora 2",
+      "short": "Sora 2",
+      "fam": "others",
+      "famLabel": "Google · Runway · Luma · 기타",
+      "maxDur": 20,
+      "res": [
+        "720p",
+        "1080p"
+      ],
+      "vref": true,
+      "desc": "OpenAI Sora 2 멀티모달 시네마틱 사운드·영상"
+    }
+  ],
+  "quickChipIds": [
+    "seedance-2.6",
+    "seedance-2.6-flash",
+    "seedance-2.5",
+    "seedance-2.5-flash",
+    "kling-4.5-preview",
+    "happywan",
+    "happywan-prime",
+    "vivix-w1.2",
+    "muse-video-2",
+    "pixverse-v7"
+  ],
+  "platforms": {
+    "zcre": {
+      "name": "지크 (ZCRE)",
+      "group": "multi",
+      "url": "https://www.zcre.co.kr/studio/video",
+      "color": "#34d399",
+      "conn": "Ultra 월정가",
+      "unit": "C",
+      "quota": 26400,
+      "plans": [
+        {
+          "label": "Ultra 월간 정가 (₩29.9만/월 · 2.64만C)",
+          "usd": 0.0078108673
+        },
+        {
+          "label": "Expert 월간 정가 (₩9.9만/월 · 8,000C)",
+          "usd": 0.0085344828
+        },
+        {
+          "label": "Pro 월간 정가 (₩5.49만/월 · 4,000C)",
+          "usd": 0.0094655172
+        },
+        {
+          "label": "2027 인상예정 Ultra 월정가 (₩49.83만/월)",
+          "usd": 0.0130172414
+        },
+        {
+          "label": "참고: 신규 Ultra 연간 (17%할인)",
+          "usd": 0.0064830199
+        },
+        {
+          "label": "참고: Ultra 연간 얼리버드",
+          "usd": 0.0050770637
+        },
+        {
+          "label": "Creator 월간 정가 (₩2.49만/월 · 1,700C)",
+          "usd": 0.0101014199
+        },
+        {
+          "label": "Starter 월간 정가 (₩9,900/월 · 600C)",
+          "usd": 0.0113793103
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 30.4,
+            "1080p": 74.6,
+            "4K": 121.4
+          },
+          "baseAdd": {
+            "720p": 1,
+            "1080p": 4,
+            "4K": 5
+          },
+          "vrefSwitchRates": {
+            "720p": 18.3,
+            "1080p": 44.6,
+            "4K": 75.3
+          }
+        },
+        "seedance-2.6-flash": {
+          "rates": {
+            "720p": 9.8,
+            "1080p": 19.4
+          },
+          "baseAdd": {
+            "720p": 1,
+            "1080p": 3
+          },
+          "beforeRates": {
+            "720p": 12.3,
+            "1080p": 24.6
+          },
+          "vrefSwitchRates": {
+            "720p": 5.9,
+            "1080p": 11.8
+          },
+          "tag": "20% 할인"
+        },
+        "seedance-2.5": {
+          "rates": {
+            "480p": 12.2,
+            "720p": 27.8,
+            "1080p": 68.2,
+            "4K": 109.6
+          },
+          "baseAdd": {
+            "480p": 2,
+            "720p": 1,
+            "1080p": 4,
+            "4K": 5
+          }
+        },
+        "seedance-2.5-flash": {
+          "rates": {
+            "480p": 8.2,
+            "720p": 18.2
+          },
+          "baseAdd": {
+            "720p": 1
+          }
+        },
+        "seedance-2.0": {
+          "rates": {
+            "480p": 8.5,
+            "720p": 18.2,
+            "1080p": 45,
+            "4K": 93.4
+          }
+        },
+        "seedance-2.0-fast": {
+          "rates": {
+            "480p": 6.8,
+            "720p": 14.6
+          }
+        },
+        "seedance-2.0-mini": {
+          "rates": {
+            "480p": 4.3,
+            "720p": 9.1
+          }
+        },
+        "kling-4.5-preview": {
+          "rates": {
+            "480p": 5.9,
+            "1080p": 23.7
+          },
+          "tag": "45초 초안·본편"
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 14.7,
+            "1080p": 22,
+            "2K": 26.4,
+            "4K": 43.9
+          },
+          "beforeRates": {
+            "720p": 16.8,
+            "1080p": 25.2,
+            "2K": 30.3,
+            "4K": 50.4
+          },
+          "tag": "13% 할인"
+        },
+        "kling-4.0-omni": {
+          "rates": {
+            "720p": 8.8,
+            "1080p": 13.3,
+            "2K": 15.9,
+            "4K": 43.9
+          },
+          "beforeRates": {
+            "720p": 10.1,
+            "1080p": 15.2,
+            "2K": 18.2,
+            "4K": 50.4
+          },
+          "tag": "13% 할인"
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 15.2,
+            "1080p": 15.2,
+            "4K": 15.2
+          },
+          "noAudioRates": {
+            "720p": 10.1,
+            "1080p": 10.1,
+            "4K": 10.1
+          }
+        },
+        "kling-3-motion": {
+          "unquotedWhy": "참조 ON 필요",
+          "rates": {},
+          "vrefSwitchRates": {
+            "1080p": 24
+          }
+        },
+        "happywan": {
+          "rates": {
+            "480p": 3.9,
+            "720p": 7.7,
+            "1080p": 15.4
+          },
+          "beforeRates": {
+            "480p": 6,
+            "720p": 12,
+            "1080p": 24
+          },
+          "vrefAddRates": {
+            "480p": 3.9,
+            "720p": 7.7,
+            "1080p": 15.4
+          },
+          "tag": "36% 할인"
+        },
+        "happywan-prime": {
+          "rates": {
+            "480p": 5.3,
+            "720p": 10.8,
+            "1080p": 21.6
+          },
+          "beforeRates": {
+            "480p": 8.2,
+            "720p": 16.8,
+            "1080p": 33.6
+          },
+          "vrefAddRates": {
+            "480p": 3.4,
+            "720p": 6.6,
+            "1080p": 13.2
+          },
+          "tag": "36% 할인"
+        },
+        "wan-3.0": {
+          "rates": {
+            "480p": 2.1,
+            "720p": 4.2,
+            "1080p": 8.4
+          },
+          "beforeRates": {
+            "480p": 6,
+            "720p": 12,
+            "1080p": 24
+          },
+          "vrefAddRates": {
+            "480p": 2.1,
+            "720p": 4.2,
+            "1080p": 8.4
+          },
+          "tag": "65% 할인"
+        },
+        "wan-3.0-prime": {
+          "rates": {
+            "480p": 2.9,
+            "720p": 5.9,
+            "1080p": 11.8
+          },
+          "beforeRates": {
+            "480p": 8.2,
+            "720p": 16.8,
+            "1080p": 33.6
+          },
+          "vrefAddRates": {
+            "480p": 2.9,
+            "720p": 5.9,
+            "1080p": 11.8
+          },
+          "tag": "65% 할인"
+        },
+        "happyhorse-1.0": {
+          "rates": {
+            "720p": 16.8,
+            "1080p": 33.6
+          }
+        },
+        "vivix-w1.2": {
+          "rates": {
+            "720p": 0.6,
+            "1080p": 1.2,
+            "2K": 1.8
+          },
+          "vrefAddRates": {
+            "720p": 6,
+            "1080p": 9,
+            "2K": 12
+          },
+          "tag": "초저가"
+        },
+        "muse-video-2": {
+          "rates": {
+            "720p": 9.6
+          },
+          "vrefAddRates": {
+            "720p": 9.6
+          }
+        },
+        "pixverse-v7": {
+          "rates": {
+            "480p": 4.3,
+            "720p": 8.6,
+            "1080p": 17.1,
+            "2K": 32
+          },
+          "vrefAddRates": {
+            "480p": 4.3,
+            "720p": 8.6,
+            "1080p": 17.1,
+            "2K": 32
+          }
+        },
+        "pika-h3-flex": {
+          "rates": {
+            "480p": 1.2,
+            "720p": 2.4,
+            "1080p": 4.3,
+            "2K": 4.9,
+            "4K": 9.8
+          },
+          "vrefAddRates": {
+            "480p": 1.2,
+            "720p": 2.4,
+            "1080p": 4.3,
+            "2K": 4.9,
+            "4K": 9.8
+          }
+        },
+        "veo-3.1": {
+          "rates": {
+            "720p": 48,
+            "1080p": 48,
+            "4K": 72
+          },
+          "noAudioRates": {
+            "720p": 24,
+            "1080p": 24,
+            "4K": 48
+          }
+        },
+        "veo-3.1-fast": {
+          "rates": {
+            "720p": 18,
+            "1080p": 18,
+            "4K": 42
+          },
+          "noAudioRates": {
+            "720p": 12,
+            "1080p": 12,
+            "4K": 36
+          }
+        },
+        "gemini-omni-1.2-flash": {
+          "rates": {
+            "480p": 3.6,
+            "720p": 10.4,
+            "1080p": 15.6,
+            "4K": 31.4
+          },
+          "baseAdd": {
+            "480p": 4,
+            "720p": 5,
+            "1080p": 5,
+            "4K": 4
+          },
+          "tag": "하위=360p"
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 7.5,
+            "2K": 16.3
+          },
+          "beforeRates": {
+            "720p": 37.5,
+            "2K": 81.2
+          },
+          "vrefAddRates": {
+            "720p": 7.5,
+            "2K": 16.3
+          },
+          "tag": "80% 할인"
+        },
+        "minimax-h3-max": {
+          "rates": {
+            "480p": 6,
+            "720p": 9.6,
+            "1080p": 19.2
+          }
+        },
+        "vega-1.5-pro": {
+          "rates": {
+            "720p": 17.6,
+            "1080p": 38.3,
+            "2K": 94.1,
+            "4K": 103.6
+          },
+          "beforeRates": {
+            "720p": 22,
+            "1080p": 47.8,
+            "2K": 117.6,
+            "4K": 129.4
+          },
+          "tag": "20% 할인"
+        },
+        "magi-2": {
+          "rates": {
+            "1080p": 5.8
+          },
+          "beforeRates": {
+            "1080p": 7.7
+          },
+          "tag": "25% 할인"
+        },
+        "grok-video-1.5": {
+          "rates": {
+            "480p": 9.6,
+            "720p": 16.8,
+            "1080p": 30
+          }
+        },
+        "grok-video-1.5-lite": {
+          "rates": {
+            "480p": 2.4,
+            "720p": 3.6,
+            "1080p": 16.8
+          }
+        }
+      }
+    },
+    "gentri": {
+      "name": "젠트리",
+      "group": "multi",
+      "url": "https://gentri.ai/works",
+      "color": "#facc15",
+      "conn": "Pro 월정가",
+      "unit": "C",
+      "quota": 18500,
+      "plans": [
+        {
+          "label": "Pro 월간 원정가 (₩9.9만/월 · 1.85만C)",
+          "usd": 0.0036905871
+        },
+        {
+          "label": "Pro 월간 상시할인가 (₩8.25만/월 · 16.7%할인)",
+          "usd": 0.0030754893
+        },
+        {
+          "label": "Plus 월간 원정가 (₩3.96만/월 · 7,200C)",
+          "usd": 0.0037931034
+        },
+        {
+          "label": "Basic 월간 정가 (₩9,900/월 · 1,800C)",
+          "usd": 0.0037931034
+        },
+        {
+          "label": "참고: Pro 연간 연말70%특가 (연₩29.7만)",
+          "usd": 0.0009226468
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 156.6,
+            "1080p": 388,
+            "4K": 612
+          },
+          "vrefSwitchRates": {
+            "720p": 94.2,
+            "1080p": 231.6,
+            "4K": 379.4
+          },
+          "ceilCredits": true
+        },
+        "seedance-2.5": {
+          "rates": {
+            "480p": 35.8,
+            "720p": 99,
+            "1080p": 248.2,
+            "4K": 394.2
+          },
+          "vrefSwitchRates": {
+            "720p": 59.8
+          }
+        },
+        "seedance-2.5-flash": {
+          "rates": {
+            "480p": 23.6,
+            "720p": 66
+          }
+        },
+        "seedance-2.0": {
+          "rates": {
+            "480p": 31.6,
+            "720p": 70.6,
+            "1080p": 178.8,
+            "4K": 363.8
+          }
+        },
+        "seedance-2.0-fast": {
+          "rates": {
+            "480p": 21.6,
+            "720p": 47.2
+          }
+        },
+        "kling-4.5-preview": {
+          "rates": {
+            "480p": 15.6,
+            "1080p": 62.8
+          }
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 56,
+            "1080p": 83.4
+          }
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 63.8,
+            "1080p": 63.8
+          }
+        },
+        "kling-3-motion": {
+          "rates": {
+            "1080p": 65.8
+          },
+          "tag": "기본5초=329C"
+        },
+        "happywan": {
+          "rates": {
+            "480p": 9,
+            "720p": 18,
+            "1080p": 36
+          },
+          "vrefAddRates": {
+            "480p": 9,
+            "720p": 18,
+            "1080p": 36
+          }
+        },
+        "happywan-prime": {
+          "rates": {
+            "480p": 12.4,
+            "720p": 25.2,
+            "1080p": 50.4
+          },
+          "vrefAddRates": {
+            "480p": 7.5,
+            "720p": 15.1,
+            "1080p": 30.2
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "720p": 21,
+            "1080p": 42
+          },
+          "vrefAddRates": {
+            "720p": 21,
+            "1080p": 42
+          }
+        },
+        "wan-3.0-prime": {
+          "rates": {
+            "480p": 25.6,
+            "720p": 52.8,
+            "1080p": 105.4
+          }
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 37,
+            "2K": 45
+          }
+        },
+        "minimax-h3-max": {
+          "rates": {
+            "480p": 25.6,
+            "720p": 40.8,
+            "1080p": 81.6
+          }
+        },
+        "magi-2": {
+          "rates": {
+            "1080p": 25.2
+          }
+        }
+      }
+    },
+    "dropshot": {
+      "name": "드롭샷",
+      "group": "multi",
+      "url": "https://aistudio.dropshot.io/ko",
+      "color": "#2fc6b8",
+      "conn": "Ultra 월정가",
+      "unit": "C",
+      "quota": 55000,
+      "plans": [
+        {
+          "label": "Ultra 월간 정가 ($99/월 · 5.5만C)",
+          "usd": 0.0018
+        },
+        {
+          "label": "Pro 월간 정가 ($49/월 · 2.51만C)",
+          "usd": 0.0019521912
+        },
+        {
+          "label": "Plus 월간 정가 ($19/월 · 9,700C)",
+          "usd": 0.0019587629
+        },
+        {
+          "label": "단품 충전 원정가 (할인 전)",
+          "usd": 0.004
+        },
+        {
+          "label": "참고: Ultra 연간 (33%할인 · $792/년)",
+          "usd": 0.0012
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 122,
+            "1080p": 301.5,
+            "4K": 486
+          },
+          "vrefSwitchRates": {
+            "720p": 73.5,
+            "1080p": 180,
+            "4K": 301.5
+          }
+        },
+        "seedance-2.5": {
+          "rates": {
+            "480p": 46.35,
+            "720p": 103.5,
+            "1080p": 256.05,
+            "4K": 411.3
+          },
+          "beforeRates": {
+            "480p": 51.5,
+            "720p": 115,
+            "1080p": 284.5,
+            "4K": 457
+          },
+          "vrefSwitchRates": {
+            "480p": 27,
+            "720p": 63,
+            "1080p": 153,
+            "4K": 253.8
+          },
+          "tag": "웹10%할인"
+        },
+        "seedance-2.5-flash": {
+          "rates": {
+            "480p": 34,
+            "720p": 75.5
+          },
+          "vrefSwitchRates": {
+            "480p": 21,
+            "720p": 46.5
+          }
+        },
+        "seedance-2.0": {
+          "rates": {
+            "480p": 35,
+            "720p": 75,
+            "1080p": 185,
+            "4K": 390
+          },
+          "vrefSwitchRates": {
+            "480p": 21.6,
+            "720p": 46.4,
+            "1080p": 115,
+            "4K": 235
+          }
+        },
+        "seedance-2.0-fast": {
+          "rates": {
+            "480p": 28.1,
+            "720p": 60
+          },
+          "vrefSwitchRates": {
+            "480p": 16.6,
+            "720p": 35
+          }
+        },
+        "seedance-2.0-mini": {
+          "rates": {
+            "480p": 17.6,
+            "720p": 38
+          },
+          "vrefSwitchRates": {
+            "480p": 10.6,
+            "720p": 23
+          }
+        },
+        "kling-4.5-preview": {
+          "rates": {
+            "480p": 24.5,
+            "1080p": 98.5
+          }
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 78.5,
+            "1080p": 117.5,
+            "4K": 274.5
+          },
+          "vrefAddRates": {
+            "720p": 47,
+            "1080p": 71,
+            "4K": 164.5
+          }
+        },
+        "kling-4.0-omni": {
+          "rates": {
+            "720p": 47
+          },
+          "vrefAddRates": {
+            "720p": 31.5
+          }
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 126,
+            "1080p": 168,
+            "4K": 210
+          },
+          "noAudioRates": {
+            "720p": 84,
+            "1080p": 112,
+            "4K": 210
+          }
+        },
+        "happywan": {
+          "rates": {
+            "480p": 25,
+            "720p": 50,
+            "1080p": 100
+          },
+          "vrefAddRates": {
+            "480p": 25,
+            "720p": 50,
+            "1080p": 100
+          }
+        },
+        "happywan-prime": {
+          "rates": {
+            "480p": 34,
+            "720p": 70,
+            "1080p": 140
+          },
+          "vrefAddRates": {
+            "480p": 20.4,
+            "720p": 42,
+            "1080p": 84
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "480p": 25,
+            "720p": 50,
+            "1080p": 100
+          },
+          "vrefAddRates": {
+            "480p": 25,
+            "720p": 50,
+            "1080p": 100
+          }
+        },
+        "wan-3.0-prime": {
+          "rates": {
+            "480p": 34,
+            "720p": 70,
+            "1080p": 140
+          },
+          "vrefAddRates": {
+            "480p": 34,
+            "720p": 70,
+            "1080p": 140
+          }
+        },
+        "muse-video-2": {
+          "rates": {
+            "720p": 40
+          },
+          "vrefAddRates": {
+            "720p": 40
+          }
+        },
+        "pixverse-v7": {
+          "rates": {
+            "480p": 17.76,
+            "720p": 35.52,
+            "1080p": 71.04,
+            "2K": 133.2
+          }
+        },
+        "veo-3.1": {
+          "rates": {
+            "720p": 200,
+            "1080p": 200,
+            "4K": 300
+          },
+          "noAudioRates": {
+            "720p": 100,
+            "1080p": 100,
+            "4K": 200
+          }
+        },
+        "veo-3.1-fast": {
+          "rates": {
+            "720p": 50,
+            "1080p": 60,
+            "4K": 150
+          },
+          "noAudioRates": {
+            "720p": 40,
+            "1080p": 50,
+            "4K": 125
+          }
+        },
+        "gemini-omni-1.2-flash": {
+          "rates": {
+            "480p": 11.59,
+            "720p": 34.75,
+            "1080p": 52.13,
+            "4K": 104.25
+          },
+          "tag": "하위=360p"
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 40,
+            "2K": 65
+          },
+          "vrefAddRates": {
+            "720p": 40,
+            "2K": 65
+          }
+        },
+        "vega-1.5-pro": {
+          "rates": {
+            "480p": 46.6,
+            "720p": 91.4,
+            "1080p": 198.95,
+            "2K": 490,
+            "4K": 539
+          }
+        },
+        "magi-2": {
+          "rates": {
+            "1080p": 40
+          }
+        },
+        "grok-video-1.5": {
+          "rates": {
+            "480p": 40,
+            "720p": 70,
+            "1080p": 125
+          }
+        },
+        "grok-video-1.5-lite": {
+          "rates": {
+            "480p": 10,
+            "720p": 15,
+            "1080p": 70
+          }
+        }
+      }
+    },
+    "xbrush": {
+      "name": "xbrush",
+      "group": "multi",
+      "url": "https://xbrush.ai",
+      "color": "#fb923c",
+      "conn": "Pro 월정가",
+      "unit": "P",
+      "quota": 12000,
+      "plans": [
+        {
+          "label": "Pro 월간 정가 (₩5만/월 · 1.2만P)",
+          "usd": 0.0028735632
+        },
+        {
+          "label": "Max 25K 월간 정가 (₩10만/월 · 2.5만P)",
+          "usd": 0.0027586207
+        },
+        {
+          "label": "Basic 월간 정가 (₩1만/월 · 2,000P)",
+          "usd": 0.0034482759
+        },
+        {
+          "label": "단품 충전 정가 (10,000P · ₩5만)",
+          "usd": 0.0034482759
+        },
+        {
+          "label": "참고: Pro 연간 (2개월 무료 · ₩50만/년)",
+          "usd": 0.002394636
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 95.9,
+            "1080p": 236.6,
+            "4K": 381.6
+          },
+          "vrefSwitchRates": {
+            "720p": 57.7,
+            "1080p": 141.2,
+            "4K": 236.6
+          }
+        },
+        "seedance-2.5": {
+          "rates": {
+            "480p": 42,
+            "720p": 90.8,
+            "1080p": 223.2,
+            "4K": 358.7
+          },
+          "vrefSwitchRates": {
+            "480p": 25.1,
+            "720p": 54.3,
+            "1080p": 133.6,
+            "4K": 221.4
+          }
+        },
+        "seedance-2.5-flash": {
+          "rates": {
+            "480p": 27.5,
+            "720p": 59.4
+          }
+        },
+        "seedance-2.0": {
+          "rates": {
+            "480p": 27.3,
+            "720p": 58.9,
+            "1080p": 145.9,
+            "4K": 305.4
+          },
+          "vrefSwitchRates": {
+            "480p": 16.9,
+            "720p": 36.5,
+            "1080p": 89.7,
+            "4K": 183.2
+          }
+        },
+        "seedance-2.0-mini": {
+          "rates": {
+            "480p": 13.8,
+            "720p": 29.7
+          },
+          "vrefSwitchRates": {
+            "480p": 8.3,
+            "720p": 17.9
+          }
+        },
+        "kling-4.5-preview": {
+          "rates": {
+            "480p": 17.3,
+            "1080p": 69.3
+          }
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 61.3,
+            "1080p": 91.7
+          },
+          "vrefSwitchRates": {
+            "720p": 36.7,
+            "1080p": 55
+          }
+        },
+        "kling-4.0-omni": {
+          "rates": {
+            "720p": 36.7
+          },
+          "vrefSwitchRates": {
+            "720p": 24.6
+          }
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 49.2,
+            "1080p": 65.6
+          },
+          "noAudioRates": {
+            "720p": 32.8,
+            "1080p": 43.7
+          }
+        },
+        "happywan": {
+          "rates": {
+            "480p": 19.5,
+            "720p": 39,
+            "1080p": 78
+          },
+          "vrefAddRates": {
+            "480p": 19.5,
+            "720p": 39,
+            "1080p": 78
+          }
+        },
+        "happywan-prime": {
+          "rates": {
+            "480p": 26.6,
+            "720p": 54.6,
+            "1080p": 109.2
+          },
+          "vrefAddRates": {
+            "480p": 16,
+            "720p": 32.8,
+            "1080p": 65.6
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "480p": 9.8,
+            "720p": 19.5,
+            "1080p": 39
+          },
+          "vrefAddRates": {
+            "480p": 9.8,
+            "720p": 19.5,
+            "1080p": 39
+          }
+        },
+        "wan-3.0-prime": {
+          "rates": {
+            "480p": 18.6,
+            "720p": 38.3,
+            "1080p": 76.5
+          },
+          "vrefAddRates": {
+            "480p": 18.6,
+            "720p": 38.3,
+            "1080p": 76.5
+          }
+        },
+        "vivix-w1.2": {
+          "rates": {
+            "720p": 2,
+            "1080p": 3.9,
+            "2K": 5.9
+          },
+          "vrefAddRates": {
+            "720p": 23.4,
+            "1080p": 35.1,
+            "2K": 46.8
+          },
+          "tag": "2P/초"
+        },
+        "pixverse-v7": {
+          "rates": {
+            "480p": 13.9,
+            "720p": 27.8,
+            "1080p": 55.5,
+            "2K": 104
+          },
+          "vrefAddRates": {
+            "480p": 13.9,
+            "720p": 27.8,
+            "1080p": 55.5,
+            "2K": 104
+          }
+        },
+        "gemini-omni-1.2-flash": {
+          "rates": {
+            "480p": 10.2,
+            "720p": 28.5,
+            "1080p": 42,
+            "4K": 82.5
+          },
+          "tag": "하위=360p"
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 23.4,
+            "2K": 50.7
+          }
+        },
+        "minimax-h3-max": {
+          "rates": {
+            "480p": 19.5,
+            "720p": 31.2,
+            "1080p": 62.4
+          }
+        },
+        "magi-2": {
+          "rates": {
+            "1080p": 21.4
+          }
+        },
+        "grok-video-1.5": {
+          "rates": {
+            "480p": 31.2,
+            "720p": 54.6,
+            "1080p": 97.5
+          }
+        }
+      }
+    },
+    "morphic": {
+      "name": "Morphic",
+      "group": "multi",
+      "url": "https://studio.morphic.com/home",
+      "color": "#2dd4bf",
+      "conn": "Pro 월정가",
+      "unit": "C",
+      "quota": 6350,
+      "plans": [
+        {
+          "label": "Pro 월간 정가 ($49/월 · 6,350C)",
+          "usd": 0.0077165354
+        },
+        {
+          "label": "Standard 월간 정가 ($29/월 · 3,625C)",
+          "usd": 0.008
+        },
+        {
+          "label": "Basic 월간 정가 ($19/월 · 2,400C)",
+          "usd": 0.0079166667
+        },
+        {
+          "label": "Max(Pro+) 월간 정가 ($185/월 · 24,650C)",
+          "usd": 0.007505071
+        },
+        {
+          "label": "참고: Pro 연간 ($540/년 · 월 6,350C)",
+          "usd": 0.0070866142
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 49,
+            "1080p": 120,
+            "4K": 194
+          },
+          "vrefSwitchRates": {
+            "720p": 29.4,
+            "1080p": 72,
+            "4K": 116.4
+          },
+          "tag": "탄력·4K분리"
+        },
+        "seedance-2.5": {
+          "rates": {
+            "480p": 16.5,
+            "720p": 37,
+            "1080p": 89,
+            "4K": 142
+          },
+          "vrefSwitchRates": {
+            "480p": 9.9,
+            "720p": 22.2,
+            "1080p": 53.4,
+            "4K": 85.2
+          },
+          "tag": "탄력단가"
+        },
+        "seedance-2.5-flash": {
+          "rates": {
+            "480p": 11,
+            "720p": 24
+          },
+          "vrefSwitchRates": {
+            "480p": 6.6,
+            "720p": 14.4
+          },
+          "tag": "탄력단가"
+        },
+        "seedance-2.0": {
+          "rates": {
+            "480p": 11,
+            "720p": 24,
+            "1080p": 58.5,
+            "4K": 120.5
+          },
+          "vrefSwitchRates": {
+            "480p": 6.6,
+            "720p": 14.4,
+            "1080p": 35.1,
+            "4K": 72.3
+          },
+          "tag": "탄력단가"
+        },
+        "seedance-2.0-fast": {
+          "rates": {
+            "480p": 6.5,
+            "720p": 12.5
+          },
+          "tag": "탄력단가"
+        },
+        "seedance-2.0-mini": {
+          "rates": {
+            "480p": 3.5,
+            "720p": 7
+          },
+          "tag": "탄력단가"
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 24.5,
+            "1080p": 36.5,
+            "4K": 85
+          },
+          "vrefSwitchRates": {
+            "720p": 15,
+            "1080p": 22,
+            "4K": 51.5
+          },
+          "tag": "탄력단가"
+        },
+        "kling-4.0-omni": {
+          "rates": {
+            "720p": 15
+          },
+          "vrefSwitchRates": {
+            "720p": 10
+          },
+          "tag": "4.0 Flash"
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 17,
+            "1080p": 23,
+            "4K": 56
+          },
+          "noAudioRates": {
+            "720p": 11,
+            "1080p": 15,
+            "4K": 56
+          }
+        },
+        "happywan": {
+          "rates": {
+            "480p": 8,
+            "720p": 15.5,
+            "1080p": 31
+          },
+          "vrefAddRates": {
+            "480p": 8,
+            "720p": 15.5,
+            "1080p": 31
+          },
+          "tag": "탄력단가"
+        },
+        "happywan-prime": {
+          "rates": {
+            "480p": 11,
+            "720p": 22,
+            "1080p": 44
+          },
+          "vrefAddRates": {
+            "480p": 6.5,
+            "720p": 13.5,
+            "1080p": 26.5
+          },
+          "tag": "탄력단가"
+        },
+        "wan-3.0": {
+          "rates": {
+            "480p": 8,
+            "720p": 15.5,
+            "1080p": 31
+          },
+          "vrefFree": true,
+          "tag": "참조무료"
+        },
+        "wan-3.0-prime": {
+          "rates": {
+            "480p": 11,
+            "720p": 22,
+            "1080p": 44
+          },
+          "vrefFree": true,
+          "tag": "참조무료"
+        },
+        "happyhorse-1.0": {
+          "rates": {
+            "720p": 22,
+            "1080p": 28
+          }
+        },
+        "pika-h3-flex": {
+          "rates": {
+            "480p": 3.5,
+            "720p": 6.5,
+            "1080p": 11,
+            "2K": 13,
+            "4K": 25.5
+          },
+          "vrefSwitchRates": {
+            "480p": 10,
+            "720p": 19,
+            "1080p": 23.5,
+            "2K": 25.5,
+            "4K": 31
+          },
+          "tag": "탄력단가"
+        },
+        "veo-3.1": {
+          "rates": {
+            "720p": 46,
+            "1080p": 46,
+            "4K": 69
+          },
+          "noAudioRates": {
+            "720p": 23,
+            "1080p": 23,
+            "4K": 46
+          }
+        },
+        "veo-3.1-fast": {
+          "rates": {
+            "720p": 17,
+            "1080p": 17,
+            "4K": 40
+          },
+          "noAudioRates": {
+            "720p": 11,
+            "1080p": 11,
+            "4K": 34
+          }
+        },
+        "gemini-omni-1.2-flash": {
+          "rates": {
+            "480p": 4.5,
+            "720p": 13,
+            "1080p": 19.5,
+            "4K": 38.5
+          },
+          "vrefFree": true,
+          "tag": "하위=360p"
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 15.5,
+            "2K": 25.5
+          },
+          "vrefAddRates": {
+            "720p": 15.5,
+            "2K": 25.5
+          }
+        },
+        "minimax-h3-max": {
+          "rates": {
+            "480p": 7.5,
+            "720p": 11,
+            "1080p": 22
+          }
+        },
+        "magi-2": {
+          "rates": {
+            "1080p": 13
+          },
+          "tag": "탄력단가"
+        },
+        "grok-video-1.5": {
+          "rates": {
+            "480p": 12,
+            "720p": 21,
+            "1080p": 37
+          }
+        },
+        "grok-video-1.5-lite": {
+          "rates": {
+            "480p": 8,
+            "720p": 11
+          }
+        }
+      }
+    },
+    "dreamina": {
+      "name": "드리미나",
+      "group": "multi",
+      "url": "https://dreamina.capcut.com/ai-tool/ai-video",
+      "color": "#38bdf8",
+      "conn": "Ultra 월정가",
+      "unit": "C",
+      "quota": 59000,
+      "plans": [
+        {
+          "label": "Ultra 월간 정가 (₩73.68만/월 · 5.9만C)",
+          "usd": 0.0086129749
+        },
+        {
+          "label": "고급 월간 정가 (₩22.53만/월 · 1.76만C)",
+          "usd": 0.0088284875
+        },
+        {
+          "label": "표준 월간 정가 (₩5.1만/월 · 3,885C)",
+          "usd": 0.0090533884
+        },
+        {
+          "label": "기본 월간 정가 (₩2.15만/월 · 1,575C)",
+          "usd": 0.0094143404
+        },
+        {
+          "label": "참고: Ultra 연간 (₩850만/년)",
+          "usd": 0.0082803283
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 37,
+            "1080p": 91,
+            "4K": 145
+          },
+          "vrefFree": true,
+          "tag": "CLI -20%"
+        },
+        "seedance-2.6-flash": {
+          "rates": {
+            "720p": 10,
+            "1080p": 25
+          },
+          "beforeRates": {
+            "720p": 14
+          },
+          "vrefOutputRates": {
+            "720p": 10,
+            "1080p": 18
+          },
+          "tag": "720p -29%"
+        },
+        "seedance-2.5": {
+          "rates": {
+            "720p": 37
+          },
+          "webFreeRes": [
+            "480p",
+            "720p"
+          ],
+          "webFreeDur": 30,
+          "tag": "CLI -20%"
+        },
+        "seedance-2.5-flash": {
+          "unquotedWhy": "웹 720p 무제한 $0 · 유료 node quote"
+        },
+        "seedance-2.0": {
+          "unquotedWhy": "입점 · node quote 확인"
+        },
+        "seedance-2.0-fast": {
+          "unquotedWhy": "웹 720p 무제한 $0 · 유료 node quote"
+        },
+        "seedance-2.0-mini": {
+          "unquotedWhy": "입점 · node quote 확인"
+        },
+        "happywan": {
+          "unquotedWhy": "입점 · node quote 확인"
+        },
+        "happywan-prime": {
+          "unquotedWhy": "입점 · node quote 확인"
+        },
+        "wan-3.0": {
+          "unquotedWhy": "입점 · node quote 확인"
+        },
+        "wan-3.0-prime": {
+          "unquotedWhy": "입점 · node quote 확인"
+        },
+        "happyhorse-1.0": {
+          "unquotedWhy": "HappyHorse 1.1 · node quote"
+        },
+        "pixverse-v7": {
+          "unquotedWhy": "입점 · node quote 확인"
+        },
+        "veo-3.1": {
+          "unquotedWhy": "8초 전용 · node quote 확인"
+        },
+        "veo-3.1-fast": {
+          "unquotedWhy": "8초 전용 · node quote 확인"
+        },
+        "gemini-omni-1.2-flash": {
+          "unquotedWhy": "Omni 1.1 · node quote"
+        },
+        "grok-video-1.5": {
+          "unquotedWhy": "입점 · node quote 확인"
+        },
+        "grok-video-1.5-lite": {
+          "unquotedWhy": "입점 · node quote 확인"
+        }
+      }
+    },
+    "higgsfield": {
+      "name": "힉스필드",
+      "group": "multi",
+      "url": "https://higgsfield.ai",
+      "color": "#a3e635",
+      "conn": "Starter 월정가",
+      "unit": "C",
+      "quota": 270,
+      "plans": [
+        {
+          "label": "Starter 월간 정가 ($19/월 · 270C)",
+          "usd": 0.0703703704
+        },
+        {
+          "label": "Plus 월간 정가 ($59/월 · 1,200C)",
+          "usd": 0.0491666667
+        },
+        {
+          "label": "Ultra 3K 월간 정가 ($129/월 · 3,000C)",
+          "usd": 0.043
+        },
+        {
+          "label": "Ultra 9K 월간 정가 ($375/월 · 9,000C)",
+          "usd": 0.0416666667
+        },
+        {
+          "label": "참고: Ultra 3K 연간 ($540/년)",
+          "usd": 0.015
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 7,
+            "1080p": 16,
+            "4K": 28
+          },
+          "beforeRates": {
+            "720p": 8,
+            "1080p": 18,
+            "4K": 32
+          },
+          "vrefFree": true,
+          "tag": "출시할인"
+        },
+        "seedance-2.6-flash": {
+          "rates": {
+            "720p": 1.5,
+            "1080p": 3
+          },
+          "beforeRates": {
+            "720p": 3,
+            "1080p": 6
+          },
+          "vrefFree": true,
+          "tag": "50%특가"
+        },
+        "seedance-2.5": {
+          "rates": {
+            "720p": 7,
+            "1080p": 16
+          }
+        },
+        "seedance-2.0": {
+          "rates": {
+            "720p": 6
+          }
+        },
+        "kling-4.5-preview": {
+          "rates": {
+            "480p": 0.5,
+            "1080p": 3
+          },
+          "beforeRates": {
+            "480p": 1.56,
+            "1080p": 9.38
+          },
+          "tag": "68%주간특가"
+        },
+        "happywan": {
+          "rates": {
+            "480p": 1.75,
+            "1080p": 6.75
+          }
+        },
+        "magi-2": {
+          "rates": {
+            "1080p": 2.5
+          }
+        },
+        "muse-video-2": {
+          "unquotedWhy": "가입 7일 무료쿼터 · 웹 확인"
+        }
+      }
+    },
+    "newtake": {
+      "name": "뉴테이크",
+      "group": "multi",
+      "url": "https://www.newtake.ai/ko",
+      "color": "#fb7185",
+      "conn": "Max 36K 월정가",
+      "unit": "C",
+      "quota": 36000,
+      "plans": [
+        {
+          "label": "Max 36K 월간 정가 ($209/월 · 3.6만C)",
+          "usd": 0.0058055556
+        },
+        {
+          "label": "Pro 월간 정가 ($89/월 · 1.2만C)",
+          "usd": 0.0074166667
+        },
+        {
+          "label": "Starter 월간 정가 ($19/월 · 2,000C)",
+          "usd": 0.0095
+        },
+        {
+          "label": "단품 충전 정가 ($10 / 1,000C)",
+          "usd": 0.01
+        },
+        {
+          "label": "참고: Max 36K 첫달할인 ($159/월)",
+          "usd": 0.0044166667
+        },
+        {
+          "label": "참고: Max 36K 연간 첫해 ($1,188/년)",
+          "usd": 0.00275
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 52,
+            "1080p": 130,
+            "4K": 208
+          },
+          "vrefAddRates": {
+            "720p": 52,
+            "1080p": 130,
+            "4K": 208
+          }
+        },
+        "seedance-2.6-flash": {
+          "rates": {
+            "720p": 18,
+            "1080p": 36
+          },
+          "vrefAddRates": {
+            "720p": 18,
+            "1080p": 36
+          }
+        },
+        "seedance-2.5": {
+          "rates": {
+            "480p": 20,
+            "720p": 46,
+            "1080p": 110,
+            "4K": 180
+          },
+          "vrefSwitchRates": {
+            "720p": 26.68
+          }
+        },
+        "seedance-2.5-flash": {
+          "rates": {
+            "480p": 13,
+            "720p": 28
+          }
+        },
+        "seedance-2.0": {
+          "rates": {
+            "480p": 13,
+            "720p": 27
+          }
+        },
+        "seedance-2.0-fast": {
+          "rates": {
+            "480p": 10,
+            "720p": 22
+          }
+        },
+        "kling-4.5-preview": {
+          "rates": {
+            "480p": 10.2,
+            "1080p": 34
+          },
+          "beforeRates": {
+            "480p": 12,
+            "1080p": 40
+          },
+          "tag": "15%할인"
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 22,
+            "1080p": 32,
+            "4K": 76
+          }
+        },
+        "kling-4.0-omni": {
+          "rates": {
+            "720p": 13
+          },
+          "tag": "4.0 Flash"
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 11,
+            "1080p": 11,
+            "4K": 42
+          }
+        },
+        "kling-3-motion": {
+          "rates": {
+            "1080p": 8
+          }
+        },
+        "happywan": {
+          "rates": {
+            "480p": 9,
+            "720p": 18,
+            "1080p": 36
+          },
+          "vrefAddRates": {
+            "480p": 9,
+            "720p": 18,
+            "1080p": 36
+          }
+        },
+        "happywan-prime": {
+          "rates": {
+            "720p": 30,
+            "1080p": 60
+          },
+          "vrefAddRates": {
+            "720p": 30,
+            "1080p": 60
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "720p": 10,
+            "1080p": 20
+          }
+        },
+        "happyhorse-1.0": {
+          "rates": {
+            "720p": 15,
+            "1080p": 20
+          },
+          "tag": "Horse 1.1"
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 14,
+            "2K": 22
+          }
+        },
+        "magi-2": {
+          "rates": {
+            "1080p": 12
+          },
+          "tag": "1회무료권"
+        }
+      }
+    },
+    "fal": {
+      "name": "fal.ai",
+      "group": "api",
+      "url": "https://fal.ai/dashboard",
+      "color": "#60a5fa",
+      "conn": "API 달러 충전",
+      "unit": "$",
+      "quota": 50,
+      "plans": [
+        {
+          "label": "종량 충전 정가 ($1 = $1.0000)",
+          "usd": 1
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 0.18,
+            "1080p": 0.42,
+            "4K": 0.72
+          }
+        },
+        "seedance-2.6-flash": {
+          "rates": {
+            "720p": 0.08,
+            "1080p": 0.18
+          }
+        },
+        "seedance-2.5": {
+          "rates": {
+            "480p": 0.08,
+            "720p": 0.16,
+            "1080p": 0.36
+          }
+        },
+        "seedance-2.0": {
+          "rates": {
+            "480p": 0.06,
+            "720p": 0.12,
+            "1080p": 0.28
+          }
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 0.14,
+            "1080p": 0.21
+          }
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 0.112,
+            "1080p": 0.168
+          },
+          "noAudioRates": {
+            "720p": 0.07,
+            "1080p": 0.112
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "480p": 0.04,
+            "720p": 0.08,
+            "1080p": 0.15
+          }
+        },
+        "pixverse-v7": {
+          "rates": {
+            "480p": 0.05,
+            "720p": 0.09,
+            "1080p": 0.18
+          }
+        },
+        "pika-h3-flex": {
+          "rates": {
+            "720p": 0.06,
+            "1080p": 0.12
+          }
+        },
+        "veo-3.1": {
+          "rates": {
+            "720p": 0.4,
+            "1080p": 0.4
+          },
+          "noAudioRates": {
+            "720p": 0.2,
+            "1080p": 0.2
+          }
+        },
+        "veo-3.1-fast": {
+          "rates": {
+            "720p": 0.15,
+            "1080p": 0.15
+          },
+          "noAudioRates": {
+            "720p": 0.1,
+            "1080p": 0.1
+          }
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 0.08,
+            "2K": 0.14
+          }
+        },
+        "luma-ray-2": {
+          "rates": {
+            "720p": 0.1,
+            "1080p": 0.2
+          }
+        },
+        "vidu-q3": {
+          "rates": {
+            "720p": 0.08,
+            "1080p": 0.16
+          }
+        },
+        "sora-2": {
+          "rates": {
+            "720p": 0.1,
+            "1080p": 0.3
+          }
+        }
+      }
+    },
+    "replicate": {
+      "name": "Replicate",
+      "group": "api",
+      "url": "https://replicate.com/account/billing",
+      "color": "#f472b6",
+      "conn": "API 종량 정가",
+      "unit": "$",
+      "quota": 50,
+      "plans": [
+        {
+          "label": "종량 과금 정가 ($1 = $1.0000)",
+          "usd": 1
+        }
+      ],
+      "models": {
+        "seedance-2.5": {
+          "rates": {
+            "480p": 0.08,
+            "720p": 0.16,
+            "1080p": 0.36
+          }
+        },
+        "seedance-2.0": {
+          "rates": {
+            "480p": 0.06,
+            "720p": 0.12,
+            "1080p": 0.28
+          }
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 0.12,
+            "1080p": 0.18
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "480p": 0.04,
+            "720p": 0.08,
+            "1080p": 0.16
+          }
+        },
+        "pixverse-v7": {
+          "rates": {
+            "720p": 0.09,
+            "1080p": 0.18
+          }
+        },
+        "veo-3.1": {
+          "rates": {
+            "720p": 0.4,
+            "1080p": 0.4
+          },
+          "noAudioRates": {
+            "720p": 0.2,
+            "1080p": 0.2
+          }
+        },
+        "veo-3.1-fast": {
+          "rates": {
+            "720p": 0.15,
+            "1080p": 0.15
+          },
+          "noAudioRates": {
+            "720p": 0.1,
+            "1080p": 0.1
+          }
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 0.08,
+            "2K": 0.15
+          }
+        },
+        "luma-ray-2": {
+          "rates": {
+            "720p": 0.1,
+            "1080p": 0.2
+          }
+        }
+      }
+    },
+    "wavespeed": {
+      "name": "WaveSpeed AI",
+      "group": "api",
+      "url": "https://wavespeed.ai/dashboard",
+      "color": "#38bdf8",
+      "conn": "API 달러 충전",
+      "unit": "$",
+      "quota": 50,
+      "plans": [
+        {
+          "label": "종량 충전 정가 ($1 = $1.0000)",
+          "usd": 1
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 0.16,
+            "1080p": 0.38
+          }
+        },
+        "seedance-2.5": {
+          "rates": {
+            "480p": 0.07,
+            "720p": 0.15,
+            "1080p": 0.34
+          }
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 0.13,
+            "1080p": 0.2
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "480p": 0.03,
+            "720p": 0.06,
+            "1080p": 0.12
+          },
+          "tag": "고속추론"
+        },
+        "veo-3.1-fast": {
+          "rates": {
+            "720p": 0.15,
+            "1080p": 0.15
+          }
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 0.07,
+            "2K": 0.13
+          }
+        },
+        "vidu-q3": {
+          "rates": {
+            "720p": 0.075,
+            "1080p": 0.15
+          }
+        }
+      }
+    },
+    "together": {
+      "name": "Together AI",
+      "group": "api",
+      "url": "https://api.together.ai/settings/billing",
+      "color": "#4ade80",
+      "conn": "API 달러 충전",
+      "unit": "$",
+      "quota": 25,
+      "plans": [
+        {
+          "label": "종량 충전 정가 ($1 = $1.0000)",
+          "usd": 1
+        }
+      ],
+      "models": {
+        "seedance-2.0": {
+          "rates": {
+            "720p": 0.12,
+            "1080p": 0.28
+          }
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 0.12,
+            "1080p": 0.18
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "720p": 0.07,
+            "1080p": 0.14
+          }
+        },
+        "veo-3.1-fast": {
+          "rates": {
+            "720p": 0.15,
+            "1080p": 0.15
+          }
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 0.08
+          }
+        },
+        "pixverse-v7": {
+          "rates": {
+            "720p": 0.09,
+            "1080p": 0.18
+          }
+        },
+        "sora-2": {
+          "rates": {
+            "720p": 0.1,
+            "1080p": 0.3
+          }
+        }
+      }
+    },
+    "siliconflow": {
+      "name": "SiliconFlow",
+      "group": "api",
+      "url": "https://cloud.siliconflow.cn",
+      "color": "#22d3ee",
+      "conn": "API 달러 충전",
+      "unit": "$",
+      "quota": 20,
+      "plans": [
+        {
+          "label": "종량 충전 정가 ($1 = $1.0000)",
+          "usd": 1
+        }
+      ],
+      "models": {
+        "wan-3.0": {
+          "rates": {
+            "480p": 0.028,
+            "720p": 0.056,
+            "1080p": 0.11
+          }
+        },
+        "wan-3.0-prime": {
+          "rates": {
+            "720p": 0.08,
+            "1080p": 0.16
+          }
+        }
+      }
+    },
+    "pollo": {
+      "name": "Pollo AI",
+      "group": "multi",
+      "url": "https://pollo.ai/app",
+      "color": "#f59e0b",
+      "conn": "Pro 월정가",
+      "unit": "C",
+      "quota": 800,
+      "plans": [
+        {
+          "label": "Pro 월간 정가 ($29/월 · 800C)",
+          "usd": 0.03625
+        },
+        {
+          "label": "Lite 월간 정가 ($15/월 · 300C)",
+          "usd": 0.05
+        }
+      ],
+      "models": {
+        "seedance-2.6": {
+          "rates": {
+            "720p": 5,
+            "1080p": 11
+          }
+        },
+        "seedance-2.5": {
+          "rates": {
+            "720p": 4.5,
+            "1080p": 10
+          }
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 4,
+            "1080p": 6
+          }
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 3.2,
+            "1080p": 4.8
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "720p": 2,
+            "1080p": 4
+          }
+        },
+        "pixverse-v7": {
+          "rates": {
+            "720p": 2.4,
+            "1080p": 4.8
+          }
+        },
+        "pika-h3-flex": {
+          "rates": {
+            "720p": 2,
+            "1080p": 4
+          }
+        },
+        "veo-3.1": {
+          "rates": {
+            "720p": 11,
+            "1080p": 11
+          }
+        },
+        "veo-3.1-fast": {
+          "rates": {
+            "720p": 4.5,
+            "1080p": 4.5
+          }
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 2.5,
+            "2K": 4
+          }
+        },
+        "runway-gen-4": {
+          "rates": {
+            "720p": 5,
+            "1080p": 5
+          }
+        },
+        "luma-ray-2": {
+          "rates": {
+            "720p": 3.2,
+            "1080p": 6
+          }
+        },
+        "vidu-q3": {
+          "rates": {
+            "720p": 2.4,
+            "1080p": 4.8
+          }
+        },
+        "sora-2": {
+          "rates": {
+            "720p": 3.5,
+            "1080p": 9
+          }
+        }
+      }
+    },
+    "freepik": {
+      "name": "Freepik AI",
+      "group": "multi",
+      "url": "https://www.freepik.com/pikaso",
+      "color": "#3b82f6",
+      "conn": "Premium+ 월정가",
+      "unit": "C",
+      "quota": 45000,
+      "plans": [
+        {
+          "label": "Premium+ 월간 정가 ($39/월 · 4.5만C)",
+          "usd": 0.0008666667
+        },
+        {
+          "label": "Premium 월간 정가 ($24.5/월 · 1.8만C)",
+          "usd": 0.0013611111
+        },
+        {
+          "label": "Pro 월간 정가 ($250/월 · 30만C)",
+          "usd": 0.0008333333
+        }
+      ],
+      "models": {
+        "seedance-2.5": {
+          "rates": {
+            "720p": 180,
+            "1080p": 400
+          }
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 160,
+            "1080p": 240
+          }
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 120,
+            "1080p": 180
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "720p": 80,
+            "1080p": 160
+          }
+        },
+        "pixverse-v7": {
+          "rates": {
+            "720p": 100,
+            "1080p": 200
+          }
+        },
+        "veo-3.1": {
+          "rates": {
+            "720p": 450,
+            "1080p": 450
+          }
+        },
+        "veo-3.1-fast": {
+          "rates": {
+            "720p": 180,
+            "1080p": 180
+          }
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 100,
+            "2K": 160
+          }
+        },
+        "runway-gen-4": {
+          "rates": {
+            "720p": 200,
+            "1080p": 200
+          }
+        },
+        "luma-ray-2": {
+          "rates": {
+            "720p": 140,
+            "1080p": 260
+          }
+        }
+      }
+    },
+    "krea": {
+      "name": "Krea AI",
+      "group": "multi",
+      "url": "https://www.krea.ai",
+      "color": "#eab308",
+      "conn": "Pro 월정가",
+      "unit": "C",
+      "quota": 18000,
+      "plans": [
+        {
+          "label": "Pro 월간 정가 ($35/월 · 1.8만CU)",
+          "usd": 0.0019444444
+        },
+        {
+          "label": "Basic 월간 정가 ($10/월 · 3,600CU)",
+          "usd": 0.0027777778
+        },
+        {
+          "label": "Max 월간 정가 ($60/월 · 5.4만CU)",
+          "usd": 0.0011111111
+        }
+      ],
+      "models": {
+        "kling-4.0": {
+          "rates": {
+            "720p": 72,
+            "1080p": 110
+          }
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 55,
+            "1080p": 82
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "720p": 36,
+            "1080p": 72
+          }
+        },
+        "pika-h3-flex": {
+          "rates": {
+            "720p": 38,
+            "1080p": 75
+          }
+        },
+        "veo-3.1": {
+          "rates": {
+            "720p": 200,
+            "1080p": 200
+          }
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 45,
+            "2K": 75
+          }
+        },
+        "runway-gen-4": {
+          "rates": {
+            "720p": 90,
+            "1080p": 90
+          }
+        },
+        "luma-ray-2": {
+          "rates": {
+            "720p": 60,
+            "1080p": 110
+          }
+        }
+      }
+    },
+    "seaart": {
+      "name": "SeaArt AI",
+      "group": "multi",
+      "url": "https://www.seaart.ai",
+      "color": "#14b8a6",
+      "conn": "Pro 월정가",
+      "unit": "S",
+      "quota": 21000,
+      "plans": [
+        {
+          "label": "Master 월간 정가 ($30/월 · 2.1만S)",
+          "usd": 0.0014285714
+        },
+        {
+          "label": "Standard 월간 정가 ($13/월 · 1.05만S)",
+          "usd": 0.0012380952
+        }
+      ],
+      "models": {
+        "seedance-2.5": {
+          "rates": {
+            "720p": 110,
+            "1080p": 240
+          }
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 95,
+            "1080p": 145
+          }
+        },
+        "wan-3.0": {
+          "rates": {
+            "480p": 24,
+            "720p": 48,
+            "1080p": 96
+          }
+        },
+        "pixverse-v7": {
+          "rates": {
+            "720p": 60,
+            "1080p": 120
+          }
+        },
+        "minimax-h3": {
+          "rates": {
+            "720p": 58,
+            "2K": 95
+          }
+        }
+      }
+    },
+    "runway": {
+      "name": "Runway (공식)",
+      "group": "official",
+      "url": "https://app.runwayml.com",
+      "color": "#38bdf8",
+      "conn": "Pro 월정가",
+      "unit": "C",
+      "quota": 2250,
+      "plans": [
+        {
+          "label": "Pro 월간 정가 ($35/월 · 2,250C)",
+          "usd": 0.0155555556
+        },
+        {
+          "label": "Standard 월간 정가 ($15/월 · 625C)",
+          "usd": 0.024
+        },
+        {
+          "label": "Unlimited 월간 정가 ($95/월 · 2,250C+무제한)",
+          "usd": 0.0422222222
+        }
+      ],
+      "models": {
+        "runway-gen-4": {
+          "rates": {
+            "720p": 12,
+            "1080p": 12,
+            "4K": 24
+          },
+          "tag": "공식원천"
+        }
+      }
+    },
+    "kling": {
+      "name": "Kling AI (공식)",
+      "group": "official",
+      "url": "https://app.klingai.com",
+      "color": "#4ade80",
+      "conn": "Pro 월정가",
+      "unit": "C",
+      "quota": 3000,
+      "plans": [
+        {
+          "label": "Pro 월간 정가 ($37/월 · 3,000C)",
+          "usd": 0.0123333333
+        },
+        {
+          "label": "Standard 월간 정가 ($10/월 · 660C)",
+          "usd": 0.0151515152
+        },
+        {
+          "label": "Premier 월간 정가 ($92/월 · 8,000C)",
+          "usd": 0.0115
+        }
+      ],
+      "models": {
+        "kling-4.5-preview": {
+          "rates": {
+            "480p": 4,
+            "1080p": 16
+          },
+          "tag": "공식원천"
+        },
+        "kling-4.0": {
+          "rates": {
+            "720p": 10,
+            "1080p": 15,
+            "2K": 20,
+            "4K": 32
+          },
+          "tag": "공식원천"
+        },
+        "kling-4.0-omni": {
+          "rates": {
+            "720p": 6,
+            "1080p": 9,
+            "2K": 12
+          },
+          "tag": "공식원천"
+        },
+        "kling-3.0": {
+          "rates": {
+            "720p": 7,
+            "1080p": 14
+          },
+          "noAudioRates": {
+            "720p": 4,
+            "1080p": 7
+          }
+        },
+        "kling-3-motion": {
+          "rates": {
+            "1080p": 10
+          }
+        }
+      }
+    },
+    "luma": {
+      "name": "Luma Dream Machine",
+      "group": "official",
+      "url": "https://dream-machine.lumalabs.ai",
+      "color": "#facc15",
+      "conn": "Plus 월정가",
+      "unit": "C",
+      "quota": 10000,
+      "plans": [
+        {
+          "label": "Plus 월간 정가 ($29.99/월 · 1만C)",
+          "usd": 0.002999
+        },
+        {
+          "label": "Lite 월간 정가 ($9.99/월 · 3,200C)",
+          "usd": 0.003121875
+        },
+        {
+          "label": "Unlimited 월간 정가 ($94.99/월 · 1만C+릴랙스)",
+          "usd": 0.009499
+        }
+      ],
+      "models": {
+        "luma-ray-2": {
+          "rates": {
+            "720p": 32,
+            "1080p": 64,
+            "4K": 128
+          },
+          "tag": "공식원천"
+        }
+      }
+    },
+    "hailuo": {
+      "name": "Hailuo MiniMax (공식)",
+      "group": "official",
+      "url": "https://hailuoai.video",
+      "color": "#fb923c",
+      "conn": "Pro 월정가",
+      "unit": "C",
+      "quota": 4500,
+      "plans": [
+        {
+          "label": "Pro 월간 정가 ($54.99/월 · 4,500C)",
+          "usd": 0.01222
+        },
+        {
+          "label": "Standard 월간 정가 ($14.99/월 · 1,000C)",
+          "usd": 0.01499
+        },
+        {
+          "label": "Master 월간 정가 ($119.99/월 · 1만C)",
+          "usd": 0.011999
+        }
+      ],
+      "models": {
+        "minimax-h3": {
+          "rates": {
+            "720p": 5,
+            "2K": 10
+          },
+          "tag": "공식원천"
+        },
+        "minimax-h3-max": {
+          "rates": {
+            "480p": 4,
+            "720p": 7,
+            "1080p": 14
+          },
+          "tag": "공식원천"
+        }
+      }
+    },
+    "pixverse": {
+      "name": "PixVerse (공식)",
+      "group": "official",
+      "url": "https://app.pixverse.ai",
+      "color": "#2dd4bf",
+      "conn": "Pro 월정가",
+      "unit": "C",
+      "quota": 6000,
+      "plans": [
+        {
+          "label": "Pro 월간 정가 ($30/월 · 6,000C)",
+          "usd": 0.005
+        },
+        {
+          "label": "Standard 월간 정가 ($10/월 · 1,200C)",
+          "usd": 0.0083333333
+        },
+        {
+          "label": "Premium 월간 정가 ($60/월 · 1.5만C)",
+          "usd": 0.004
+        }
+      ],
+      "models": {
+        "pixverse-v7": {
+          "rates": {
+            "480p": 6,
+            "720p": 12,
+            "1080p": 24,
+            "2K": 45
+          },
+          "tag": "공식원천"
+        }
+      }
+    },
+    "pika": {
+      "name": "Pika (공식)",
+      "group": "official",
+      "url": "https://pika.art",
+      "color": "#fb7185",
+      "conn": "Pro 월정가",
+      "unit": "C",
+      "quota": 2300,
+      "plans": [
+        {
+          "label": "Pro 월간 정가 ($35/월 · 2,300C)",
+          "usd": 0.0152173913
+        },
+        {
+          "label": "Standard 월간 정가 ($10/월 · 700C)",
+          "usd": 0.0142857143
+        },
+        {
+          "label": "Fancy 월간 정가 ($95/월 · 6,000C)",
+          "usd": 0.0158333333
+        }
+      ],
+      "models": {
+        "pika-h3-flex": {
+          "rates": {
+            "480p": 2,
+            "720p": 4,
+            "1080p": 8,
+            "2K": 12,
+            "4K": 20
+          },
+          "tag": "공식원천"
+        }
+      }
+    },
+    "vidu": {
+      "name": "Vidu (공식)",
+      "group": "official",
+      "url": "https://www.vidu.com",
+      "color": "#34d399",
+      "conn": "Pro 월정가",
+      "unit": "C",
+      "quota": 3200,
+      "plans": [
+        {
+          "label": "Pro 월간 정가 ($37/월 · 3,200C)",
+          "usd": 0.0115625
+        },
+        {
+          "label": "Standard 월간 정가 ($10/월 · 800C)",
+          "usd": 0.0125
+        },
+        {
+          "label": "Ultimate 월간 정가 ($99/월 · 8,000C)",
+          "usd": 0.012375
+        }
+      ],
+      "models": {
+        "vidu-q3": {
+          "rates": {
+            "720p": 5,
+            "1080p": 10
+          },
+          "tag": "공식원천"
+        }
+      }
+    },
+    "sora": {
+      "name": "Sora (OpenAI)",
+      "group": "official",
+      "url": "https://sora.com",
+      "color": "#a3e635",
+      "conn": "Plus 월정가",
+      "unit": "C",
+      "quota": 1000,
+      "plans": [
+        {
+          "label": "ChatGPT Plus 월정가 ($20/월 · 1,000C)",
+          "usd": 0.02
+        },
+        {
+          "label": "ChatGPT Pro 월정가 ($200/월 · 1만C)",
+          "usd": 0.02
+        }
+      ],
+      "models": {
+        "sora-2": {
+          "rates": {
+            "720p": 5,
+            "1080p": 15
+          },
+          "tag": "공식원천"
+        }
+      }
+    },
+    "veo": {
+      "name": "Google Flow (Veo)",
+      "group": "official",
+      "url": "https://labs.google/fx/tools/flow",
+      "color": "#60a5fa",
+      "conn": "AI Pro 월정가",
+      "unit": "C",
+      "quota": 1000,
+      "plans": [
+        {
+          "label": "Google AI Pro 월정가 ($19.99/월 · 1,000C)",
+          "usd": 0.01999
+        },
+        {
+          "label": "Google AI Ultra 월정가 ($249.99/월 · 2.5만C)",
+          "usd": 0.0099996
+        }
+      ],
+      "models": {
+        "veo-3.1": {
+          "rates": {
+            "720p": 12.5,
+            "1080p": 12.5
+          },
+          "noAudioRates": {
+            "720p": 7.5,
+            "1080p": 7.5
+          },
+          "tag": "공식원천"
+        },
+        "veo-3.1-fast": {
+          "rates": {
+            "720p": 2.5,
+            "1080p": 2.5
+          },
+          "tag": "공식원천"
+        }
+      }
+    }
+  }
+}
