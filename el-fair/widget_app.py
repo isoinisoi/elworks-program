@@ -60,6 +60,8 @@ ICON_PATH = BUNDLE_DIR / "widget_icon.ico"
 CONFIG_PATH = LOCAL_DATA_DIR / "1_widget_config.json"
 SEED_CONFIG_PATH = EXE_DIR / "1_widget_config.json"
 VAULT_PATH = LOCAL_DATA_DIR / "session_vault.bin"
+BUNDLED_PRICING_PATH = BUNDLE_DIR / "pricing.json"
+PRICING_CACHE_PATH = LOCAL_DATA_DIR / "pricing_cache.json"
 
 WEBVIEW2_DATA_DIR = LOCAL_DATA_DIR / "WV2_Cache"
 NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
@@ -100,8 +102,12 @@ PLATFORM_DISPLAY_NAMES: dict[str, str] = {
 }
 
 # 배포 기준 파일명 (GitHub Releases / 구글 드라이브 / 홈페이지 링크 파일명이 달라지면 업데이트 창 표시)
-BUILD_RELEASE_FILENAME = "EL_fair_v1.1_macOS.dmg" if sys.platform == "darwin" else "EL_fair_v1.1.exe"
+BUILD_RELEASE_FILENAME = "EL_fair_v1.2_macOS.dmg" if sys.platform == "darwin" else "EL_fair_v1.2.exe"
 DEFAULT_GITHUB_REPO = os.environ.get("EL_FAIR_GITHUB_REPO", "isoinisoi/elworks-program").strip()
+DEFAULT_PRICING_URL = os.environ.get(
+    "EL_FAIR_PRICING_URL",
+    f"https://raw.githubusercontent.com/{DEFAULT_GITHUB_REPO}/main/el-fair/pricing.json",
+).strip()
 HOMEPAGE_DOWNLOAD_URLS = (
     "https://elworksgroup.com/downloads/",
     "https://elworkswebsite.web.app/downloads/",
@@ -109,6 +115,7 @@ HOMEPAGE_DOWNLOAD_URLS = (
 PRODUCT_SECTION_ID = "el-fair"
 PRODUCT_SECTION_IDS = ("el-fair", "el-credit-widget")
 UPDATE_CHECK_INTERVAL_SEC = 21600  # 6시간 주기 백그라운드 체크
+PRICING_SYNC_INTERVAL_SEC = 1800   # 30분 주기 백그라운드 단가표(pricing.json) 무음 동기화
 AUTO_SYNC_INTERVAL_SEC = 180       # 3분 주기 백그라운드 API/CLI/MCP 자동 잔액 갱신
 
 
@@ -208,6 +215,60 @@ def save_config_file(data: dict) -> bool:
         return True
     except Exception:
         return False
+
+
+def load_cached_or_bundled_pricing() -> dict | None:
+    """로컬 캐시된 최신 원격 단가표(pricing_cache.json) 또는 내장 pricing.json 중 최신본을 반환합니다."""
+    candidates: list[dict] = []
+    for p in (PRICING_CACHE_PATH, EXE_DIR / "pricing.json", BUNDLED_PRICING_PATH):
+        if not p.is_file():
+            continue
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(d, dict) and isinstance(d.get("platforms"), dict):
+                candidates.append(d)
+        except Exception:
+            pass
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: str(item.get("version") or ""), reverse=True)
+    return candidates[0]
+
+
+def fetch_and_cache_remote_pricing(cfg: dict | None = None, timeout: float = 8.0) -> tuple[bool, dict | None]:
+    """GitHub Raw(또는 설정된 pricingUrl)에서 최신 pricing.json을 무음 조회해 캐시하고 변경 여부를 반환합니다."""
+    url = str(
+        os.environ.get("EL_FAIR_PRICING_URL")
+        or ((cfg or {}).get("pricingUrl") or "")
+        or DEFAULT_PRICING_URL
+    ).strip()
+    if not url.startswith(("https://", "http://")):
+        return False, None
+    try:
+        sep = "&" if "?" in url else "?"
+        req = urllib.request.Request(
+            f"{url}{sep}_t={int(time.time() // 60)}",
+            headers={"User-Agent": "EL-fair-PricingSync/1.2", "Cache-Control": "no-cache"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw_text = resp.read(2_097_152).decode("utf-8", errors="replace")
+        remote = json.loads(raw_text)
+        if not isinstance(remote, dict) or not isinstance(remote.get("platforms"), dict):
+            return False, None
+
+        prev = load_cached_or_bundled_pricing()
+        prev_ver = str((prev or {}).get("version") or "")
+        new_ver = str(remote.get("version") or "")
+
+        PRICING_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        tmp = PRICING_CACHE_PATH.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(remote, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(str(tmp), str(PRICING_CACHE_PATH))
+
+        changed = bool(new_ver and new_ver != prev_ver) or (prev is None)
+        return changed, remote
+    except Exception:
+        return False, None
 
 
 def _resolve_dreamina_bin() -> str:
@@ -912,7 +973,17 @@ class WidgetApi:
         cfg["connectedPlatforms"] = sorted(wv_conn)
         cfg["currentReleaseFile"] = get_installed_release_filename(cfg)
         cfg["isFrozen"] = IS_FROZEN
+        pricing_payload = load_cached_or_bundled_pricing()
+        if pricing_payload:
+            cfg["remotePricing"] = pricing_payload
         return cfg
+
+    def sync_remote_pricing_silent(self) -> dict | None:
+        cfg = load_saved_config()
+        changed, remote = fetch_and_cache_remote_pricing(cfg)
+        if remote and (changed or self._send_js_cb is not None):
+            return {"changed": changed, "pricing": remote}
+        return None
 
     def save_state(self, state: dict) -> dict:
         if not isinstance(state, dict):
@@ -2286,6 +2357,19 @@ def run_macos_widget(initial_x: int | None = None, initial_y: int | None = None)
                         send_to_js({"reqId": req_id, "data": res})
                 threading.Thread(target=_bg_upd, daemon=True).start()
 
+    def _bg_pricing_watcher() -> None:
+        if stop_evt.wait(1.5):
+            return
+        while not stop_evt.is_set():
+            try:
+                _, remote = fetch_and_cache_remote_pricing(load_saved_config())
+                if remote:
+                    send_to_js({"event": "remotePricingUpdated", "data": remote})
+            except Exception:
+                pass
+            if stop_evt.wait(PRICING_SYNC_INTERVAL_SEC):
+                break
+
     def _bg_update_watcher() -> None:
         if stop_evt.wait(2.5):
             return
@@ -2345,6 +2429,7 @@ def run_macos_widget(initial_x: int | None = None, initial_y: int | None = None)
     win.events.closed += _on_closed
 
     def _on_started():
+        threading.Thread(target=_bg_pricing_watcher, daemon=True).start()
         threading.Thread(target=_bg_update_watcher, daemon=True).start()
         threading.Thread(target=_bg_config_watcher, daemon=True).start()
         threading.Thread(target=_bg_auto_sync_watcher, daemon=True).start()
@@ -2512,6 +2597,20 @@ def run_desktop_widget(initial_x: int | None = None, initial_y: int | None = Non
             except Exception:
                 pass
 
+        def _bg_pricing_watcher() -> None:
+            # 시작 1.5초 후 GitHub Raw pricing.json 무음 반영 -> 이후 30분마다 조용히 갱신 (재설치·팝업 없음)
+            if stop_evt.wait(1.5):
+                return
+            while not stop_evt.is_set():
+                try:
+                    _, remote = fetch_and_cache_remote_pricing(load_saved_config())
+                    if remote:
+                        send_to_js({"event": "remotePricingUpdated", "data": remote})
+                except Exception:
+                    pass
+                if stop_evt.wait(PRICING_SYNC_INTERVAL_SEC):
+                    break
+
         def _bg_update_watcher() -> None:
             # 시작 2.5초 후 첫 업데이트 체크 -> 이후 6시간마다 조용히 반복
             if stop_evt.wait(2.5):
@@ -2662,6 +2761,7 @@ def run_desktop_widget(initial_x: int | None = None, initial_y: int | None = Non
 
         def on_wvs_ready() -> None:
             api.seed_vault_cookies_into_webview2()
+            threading.Thread(target=_bg_pricing_watcher, daemon=True).start()
             threading.Thread(target=_bg_update_watcher, daemon=True).start()
             threading.Thread(target=_bg_config_watcher, daemon=True).start()
             threading.Thread(target=_bg_auto_sync_watcher, daemon=True).start()
@@ -2691,7 +2791,7 @@ def run_desktop_widget(initial_x: int | None = None, initial_y: int | None = Non
 def main() -> None:
     agent_cmds = {
         "probe", "configure", "set-balance", "deduct", "add-platform", "remove-platform",
-        "sync", "install-skill", "launch",
+        "sync", "sync-pricing", "install-skill", "launch",
         "cpp-status", "cpp-set", "cpp-add", "cpp-done", "cpp-remove",
         "--help", "-h",
     }
