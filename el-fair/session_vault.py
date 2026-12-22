@@ -196,13 +196,16 @@ def build_cookie_jar(cookie_list: list[dict]) -> http.cookiejar.CookieJar:
 def export_cookie_jar(jar: http.cookiejar.CookieJar) -> list[dict]:
     out: list[dict] = []
     for ck in jar:
+        has_ho = ck.has_nonstandard_attr("HttpOnly")
+        ho_val = ck.get_nonstandard_attr("HttpOnly")
+        is_http_only = bool(has_ho and str(ho_val) not in ("False", "false", "0"))
         out.append({
             "name": ck.name,
             "value": ck.value,
             "domain": ck.domain,
             "path": ck.path,
             "secure": bool(ck.secure),
-            "httpOnly": ck.get_nonstandard_attr("HttpOnly") == "True",
+            "httpOnly": is_http_only,
             "expires": ck.expires,
         })
     return out
@@ -676,7 +679,8 @@ def sync_web_wallets_native(
         for f in as_completed(futs):
             try:
                 pid, status, val, jar = f.result()
-                result_jars.append(jar)
+                if status == "ok":
+                    result_jars.append(jar)
                 if status == "ok" and val is not None:
                     fmt = formatter_fn(pid, val)
                     if fmt:
