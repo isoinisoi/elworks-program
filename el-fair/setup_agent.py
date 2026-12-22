@@ -694,17 +694,19 @@ def cmd_cpp_remove(args: argparse.Namespace) -> int:
 
 
 def cmd_sync_pricing(_args: argparse.Namespace) -> int:
-    from widget_app import fetch_and_cache_remote_pricing, PRICING_CACHE_PATH
+    from widget_app import WidgetApi, PRICING_CACHE_PATH
     cfg = load_cfg()
-    changed, remote = fetch_and_cache_remote_pricing(cfg)
+    res = WidgetApi().sync_live_pricing(force=True)
+    remote = res.get("pricing")
     if not remote:
         print(json.dumps({"ok": False, "error": "remote-pricing-fetch-failed"}, ensure_ascii=False))
         return 1
     save_cfg(cfg)  # Bump externalRevision so live widget hot-reloads immediately
     print(json.dumps({
         "ok": True,
-        "changed": changed,
+        "changed": bool(res.get("changed")),
         "version": remote.get("version"),
+        "zcreRateCardVersion": remote.get("zcreRateCardVersion"),
         "updatedAt": remote.get("updatedAt"),
         "platformsCount": len(remote.get("platforms") or {}),
         "cachePath": str(PRICING_CACHE_PATH),
