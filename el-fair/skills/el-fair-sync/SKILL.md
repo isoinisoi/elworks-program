@@ -44,3 +44,15 @@ When the user asks you to add, check, or manage **CPP homework tasks** (`CPP 숙
   python "{{EL_FAIR_DIR}}/setup_agent.py" cpp-done <homework_id>
   python "{{EL_FAIR_DIR}}/setup_agent.py" cpp-remove <homework_id>
   ```
+
+## Updating Platform & Model Pricing (`pricing.json` Live Sync)
+`EL fair v1.2+` (Windows & macOS) silently fetches `https://raw.githubusercontent.com/isoinisoi/elworks-program/main/el-fair/pricing.json` in the background (1.5s after launch and every 30m) and caches it in `pricing_cache.json` — no `.exe`/`.dmg` rebuild is required when model rates, discounts, or plans change.
+
+When the user asks to update prices (e.g. `"지크 가격 업뎃해"`, `"가격 업데이트해"`):
+1. Query the platform's live rate card / credit quote endpoint (for ZCRE: `POST https://www.zcre.co.kr/api/v1/b2c/generation-credit-quote` and `GET /api/v1/billing/subscriptions/catalog?includeOfferSession=true` in Aside).
+2. Update `{{EL_FAIR_DIR}}/pricing.json` (and bump `"version"` to `"YYYY.MM.DD.N"`).
+3. Push `el-fair/pricing.json` to `https://github.com/isoinisoi/elworks-program` (`main` branch) so all Windows & macOS users receive the update automatically.
+4. Immediately hot-reload the local running widget within 1 second:
+   ```bash
+   python "{{EL_FAIR_DIR}}/setup_agent.py" sync-pricing
+   ```
