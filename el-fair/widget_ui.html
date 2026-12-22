@@ -2650,6 +2650,10 @@
         }
         persistDesktopState();
         renderAll(true);
+      } else if (msg.event === "remotePricingUpdated" && msg.data) {
+        if (applyRemotePricing(msg.data)) {
+          renderAll(true);
+        }
       }
     }
 
@@ -2712,8 +2716,8 @@
     const MODEL_CATALOG = [
       // 1. Seedance 계열 (7종 — Seedance 2.6 / 2.6 Flash 신규 입점 반영)
       { id: "seedance-2.6", name: "Seedance 2.6", short: "Seedance 2.6", fam: "seedance", famLabel: "Seedance 계열", maxDur: 30, res: ["720p", "1080p", "4K"], vref: true, desc: "최신 플래그십 · 8곳 전원 입점 · 최대 30초 · 50개 참조" },
-      { id: "seedance-2.6-flash", name: "Seedance 2.6 Flash", short: "2.6 Flash", fam: "seedance", famLabel: "Seedance 계열", maxDur: 30, res: ["720p", "1080p"], vref: true, desc: "고속·저비용 Seedance 2.6 Flash (최대 30초)" },
-      { id: "seedance-2.5", name: "Seedance 2.5", short: "2.5", fam: "seedance", famLabel: "Seedance 계열", maxDur: 30, res: ["480p", "720p", "1080p", "4K"], vref: true, desc: "멀티모달 30초 · 4K · 웹 $0 무제한 지원(지크·드리미나)" },
+      { id: "seedance-2.6-flash", name: "Seedance 2.6 Flash", short: "2.6 Flash", fam: "seedance", famLabel: "Seedance 계열", maxDur: 30, res: ["720p", "1080p"], vref: true, desc: "고속·저비용 Seedance 2.6 Flash (지크 20% 할인 · 최대 30초)" },
+      { id: "seedance-2.5", name: "Seedance 2.5", short: "2.5", fam: "seedance", famLabel: "Seedance 계열", maxDur: 30, res: ["480p", "720p", "1080p", "4K"], vref: true, desc: "멀티모달 30초 · 4K · 드리미나 웹 $0 무제한 지원" },
       { id: "seedance-2.5-flash", name: "Seedance 2.5 Flash", short: "2.5 Flash", fam: "seedance", famLabel: "Seedance 계열", maxDur: 30, res: ["480p", "720p"], vref: true, desc: "고속 Seedance 2.5 · 웹 720p 무제한 지원" },
       { id: "seedance-2.0", name: "Seedance 2.0", short: "Seedance 2.0", fam: "seedance", famLabel: "Seedance 계열", maxDur: 15, res: ["480p", "720p", "1080p", "4K"], vref: true, desc: "4K 지원 표준 Seedance 2.0" },
       { id: "seedance-2.0-fast", name: "Seedance 2.0 Fast", short: "2.0 Fast", fam: "seedance", famLabel: "Seedance 계열", maxDur: 15, res: ["480p", "720p"], vref: true, desc: "빠른 생성 속도의 Seedance 2.0" },
@@ -2788,105 +2792,120 @@
           { label: "Pro 월간 정가 (₩5.49만/월 · 4,000C)", usd: 54900 / 4000 / FX_KRW },
           { label: "2027 인상예정 Ultra 월정가 (₩49.83만/월)", usd: 498300 / 26400 / FX_KRW },
           { label: "참고: 신규 Ultra 연간 (17%할인)", usd: 2978040 / (26400 * 12) / FX_KRW },
-          { label: "참고: Ultra 연간 얼리버드", usd: 2332200 / (26400 * 12) / FX_KRW }
+          { label: "참고: Ultra 연간 얼리버드", usd: 2332200 / (26400 * 12) / FX_KRW },
+          { label: "Creator 월간 정가 (₩2.49만/월 · 1,700C)", usd: 24900 / 1700 / FX_KRW },
+          { label: "Starter 월간 정가 (₩9,900/월 · 600C)", usd: 9900 / 600 / FX_KRW }
         ],
         planIdx: 0,
         models: {
           "seedance-2.6": {
-            rates: { "720p": 29.2692, "1080p": 72.3077, "4K": 116.6538 },
-            baseAdd: { "720p": 1.65, "1080p": 3.35, "4K": 5.10 },
-            vrefSwitchRates: { "720p": 17.65, "1080p": 43.20, "4K": 72.38 }
+            rates: { "720p": 30.4, "1080p": 74.6, "4K": 121.4 },
+            baseAdd: { "720p": 1.0, "1080p": 4.0, "4K": 5.0 },
+            vrefSwitchRates: { "720p": 18.3, "1080p": 44.6, "4K": 75.3 }
           },
-          "seedance-2.6-flash": { unquotedWhy: "카탈로그 비활성 대기" },
-          "seedance-2.5": { rates: { "480p": 12.4, "720p": 27.8, "1080p": 68.4, "4K": 109.8 }, webFreeRes: ["480p", "720p"], webFreeDur: 30 },
-          "seedance-2.5-flash": { rates: { "480p": 8.2, "720p": 18.2 }, webFreeRes: ["480p", "720p"], webFreeDur: 30 },
-          "seedance-2.0": { rates: { "480p": 8.6, "720p": 18.2, "1080p": 45.0, "4K": 93.4 } },
+          "seedance-2.6-flash": {
+            rates: { "720p": 9.8, "1080p": 19.4 },
+            baseAdd: { "720p": 1.0, "1080p": 3.0 },
+            beforeRates: { "720p": 12.3, "1080p": 24.6 },
+            vrefSwitchRates: { "720p": 5.9, "1080p": 11.8 },
+            tag: "20% 할인"
+          },
+          "seedance-2.5": {
+            rates: { "480p": 12.2, "720p": 27.8, "1080p": 68.2, "4K": 109.6 },
+            baseAdd: { "480p": 2.0, "720p": 1.0, "1080p": 4.0, "4K": 5.0 }
+          },
+          "seedance-2.5-flash": {
+            rates: { "480p": 8.2, "720p": 18.2 },
+            baseAdd: { "720p": 1.0 }
+          },
+          "seedance-2.0": { rates: { "480p": 8.5, "720p": 18.2, "1080p": 45.0, "4K": 93.4 } },
           "seedance-2.0-fast": { rates: { "480p": 6.8, "720p": 14.6 } },
-          "seedance-2.0-mini": { rates: { "480p": 4.4, "720p": 9.2 } },
-          "kling-4.5-preview": { rates: { "480p": 5.89, "1080p": 23.8 }, tag: "45초=265C" },
+          "seedance-2.0-mini": { rates: { "480p": 4.3, "720p": 9.1 } },
+          "kling-4.5-preview": { rates: { "480p": 5.9, "1080p": 23.7 }, tag: "45초 초안·본편" },
           "kling-4.0": {
-            rates: { "720p": 14.8, "1080p": 22.0, "2K": 26.6, "4K": 44.0 },
-            beforeRates: { "720p": 16.8, "1080p": 25.2, "2K": 30.4, "4K": 50.4 },
+            rates: { "720p": 14.7, "1080p": 22.0, "2K": 26.4, "4K": 43.9 },
+            beforeRates: { "720p": 16.8, "1080p": 25.2, "2K": 30.3, "4K": 50.4 },
             tag: "13% 할인"
           },
           "kling-4.0-omni": {
-            rates: { "720p": 9.0, "1080p": 13.4, "2K": 16.0, "4K": 44.0 },
-            beforeRates: { "720p": 10.2, "1080p": 15.2, "2K": 18.2, "4K": 50.4 },
+            rates: { "720p": 8.8, "1080p": 13.3, "2K": 15.9, "4K": 43.9 },
+            beforeRates: { "720p": 10.1, "1080p": 15.2, "2K": 18.2, "4K": 50.4 },
             tag: "13% 할인"
           },
           "kling-3.0": {
-            rates: { "720p": 18.0, "1080p": 24.0, "4K": 59.0 },
-            noAudioRates: { "720p": 12.0, "1080p": 16.0, "4K": 59.0 }
+            rates: { "720p": 15.2, "1080p": 15.2, "4K": 15.2 },
+            noAudioRates: { "720p": 10.1, "1080p": 10.1, "4K": 10.1 }
           },
           "kling-3-motion": { unquotedWhy: "참조 ON 필요", rates: {}, vrefSwitchRates: { "1080p": 24.0 } },
           "happywan": {
-            rates: { "480p": 4.0, "720p": 8.0, "1080p": 15.8 },
-            beforeRates: { "480p": 6.4, "720p": 12.6, "1080p": 25.2 },
-            vrefAddRates: { "480p": 4.0, "720p": 8.0, "1080p": 15.8 },
-            tag: "37% 할인"
+            rates: { "480p": 3.9, "720p": 7.7, "1080p": 15.4 },
+            beforeRates: { "480p": 6.0, "720p": 12.0, "1080p": 24.0 },
+            vrefAddRates: { "480p": 3.9, "720p": 7.7, "1080p": 15.4 },
+            tag: "36% 할인"
           },
           "happywan-prime": {
-            rates: { "480p": 5.4, "720p": 11.0, "1080p": 22.0 },
-            beforeRates: { "480p": 8.6, "720p": 17.6, "1080p": 35.2 },
+            rates: { "480p": 5.3, "720p": 10.8, "1080p": 21.6 },
+            beforeRates: { "480p": 8.2, "720p": 16.8, "1080p": 33.6 },
             vrefAddRates: { "480p": 3.4, "720p": 6.6, "1080p": 13.2 },
-            tag: "37% 할인"
+            tag: "36% 할인"
           },
           "wan-3.0": {
-            rates: { "480p": 2.0, "720p": 4.2, "1080p": 8.4 },
-            beforeRates: { "480p": 3.2, "720p": 6.4, "1080p": 12.6 },
-            vrefAddRates: { "480p": 2.0, "720p": 4.2, "1080p": 8.4 },
-            tag: "35% 할인"
+            rates: { "480p": 2.1, "720p": 4.2, "1080p": 8.4 },
+            beforeRates: { "480p": 6.0, "720p": 12.0, "1080p": 24.0 },
+            vrefAddRates: { "480p": 2.1, "720p": 4.2, "1080p": 8.4 },
+            tag: "65% 할인"
           },
           "wan-3.0-prime": {
-            rates: { "480p": 3.0, "720p": 6.0, "1080p": 11.8 },
-            beforeRates: { "480p": 4.4, "720p": 8.8, "1080p": 17.6 },
-            vrefAddRates: { "480p": 3.0, "720p": 6.0, "1080p": 11.8 },
-            tag: "33% 할인"
+            rates: { "480p": 2.9, "720p": 5.9, "1080p": 11.8 },
+            beforeRates: { "480p": 8.2, "720p": 16.8, "1080p": 33.6 },
+            vrefAddRates: { "480p": 2.9, "720p": 5.9, "1080p": 11.8 },
+            tag: "65% 할인"
           },
           "happyhorse-1.0": {
-            rates: { "720p": 14.0, "1080p": 17.8 },
-            beforeRates: { "720p": 22.4, "1080p": 28.4 },
-            tag: "37% 할인"
+            rates: { "720p": 16.8, "1080p": 33.6 }
           },
           "vivix-w1.2": {
-            rates: { "720p": 0.6, "1080p": 1.0, "2K": 1.6 },
-            beforeRates: { "720p": 0.8, "1080p": 1.2, "2K": 2.0 },
+            rates: { "720p": 0.6, "1080p": 1.2, "2K": 1.8 },
             vrefAddRates: { "720p": 6.0, "1080p": 9.0, "2K": 12.0 },
             tag: "초저가"
           },
-          "muse-video-2": { rates: { "720p": 12.6 }, vrefAddRates: { "720p": 12.6 } },
+          "muse-video-2": { rates: { "720p": 9.6 }, vrefAddRates: { "720p": 9.6 } },
           "pixverse-v7": {
-            rates: { "480p": 5.6, "720p": 11.2, "1080p": 22.4, "2K": 42.0 },
-            vrefAddRates: { "480p": 5.6, "720p": 11.2, "1080p": 22.4, "2K": 42.0 }
+            rates: { "480p": 4.3, "720p": 8.6, "1080p": 17.1, "2K": 32.0 },
+            vrefAddRates: { "480p": 4.3, "720p": 8.6, "1080p": 17.1, "2K": 32.0 }
           },
           "pika-h3-flex": {
-            rates: { "480p": 1.2, "720p": 2.4, "1080p": 4.4, "2K": 5.0, "4K": 10.0 },
-            vrefAddRates: { "480p": 1.2, "720p": 2.4, "1080p": 4.4, "2K": 5.0, "4K": 10.0 }
+            rates: { "480p": 1.2, "720p": 2.4, "1080p": 4.3, "2K": 4.9, "4K": 9.8 },
+            vrefAddRates: { "480p": 1.2, "720p": 2.4, "1080p": 4.3, "2K": 4.9, "4K": 9.8 }
           },
           "veo-3.1": {
             rates: { "720p": 48.0, "1080p": 48.0, "4K": 72.0 },
             noAudioRates: { "720p": 24.0, "1080p": 24.0, "4K": 48.0 }
           },
           "veo-3.1-fast": {
-            rates: { "720p": 18.0, "1080p": 18.0 },
-            noAudioRates: { "720p": 12.0, "1080p": 12.0 }
+            rates: { "720p": 18.0, "1080p": 18.0, "4K": 42.0 },
+            noAudioRates: { "720p": 12.0, "1080p": 12.0, "4K": 36.0 }
           },
-          "gemini-omni-1.2-flash": { rates: { "480p": 4.4, "720p": 11.4, "1080p": 16.6, "4K": 32.2 }, tag: "하위=360p" },
+          "gemini-omni-1.2-flash": {
+            rates: { "480p": 3.6, "720p": 10.4, "1080p": 15.6, "4K": 31.4 },
+            baseAdd: { "480p": 4.0, "720p": 5.0, "1080p": 5.0, "4K": 4.0 },
+            tag: "하위=360p"
+          },
           "minimax-h3": {
-            rates: { "720p": 2.0, "2K": 3.2 },
-            beforeRates: { "720p": 9.6, "2K": 15.6 },
-            vrefAddRates: { "720p": 2.0, "2K": 3.2 },
+            rates: { "720p": 7.5, "2K": 16.3 },
+            beforeRates: { "720p": 37.5, "2K": 81.2 },
+            vrefAddRates: { "720p": 7.5, "2K": 16.3 },
             tag: "80% 할인"
           },
           "minimax-h3-max": { rates: { "480p": 6.0, "720p": 9.6, "1080p": 19.2 } },
           "vega-1.5-pro": {
-            rates: { "720p": 17.6, "1080p": 38.4, "2K": 94.2, "4K": 103.6 },
+            rates: { "720p": 17.6, "1080p": 38.3, "2K": 94.1, "4K": 103.6 },
             beforeRates: { "720p": 22.0, "1080p": 47.8, "2K": 117.6, "4K": 129.4 },
             tag: "20% 할인"
           },
-          "magi-2": { rates: { "1080p": 6.0 }, beforeRates: { "1080p": 7.8 }, tag: "25% 할인" },
-          "grok-video-1.5": { rates: { "480p": 9.67, "720p": 16.83, "1080p": 30.0 } },
-          "grok-video-1.5-lite": { rates: { "480p": 2.5, "720p": 3.67, "1080p": 16.83 } }
+          "magi-2": { rates: { "1080p": 5.8 }, beforeRates: { "1080p": 7.7 }, tag: "25% 할인" },
+          "grok-video-1.5": { rates: { "480p": 9.6, "720p": 16.8, "1080p": 30.0 } },
+          "grok-video-1.5-lite": { rates: { "480p": 2.4, "720p": 3.6, "1080p": 16.8 } }
         }
       },
       {
@@ -3937,8 +3956,8 @@
 
     const MODEL_DESC_EN = {
       "seedance-2.6": "Flagship · Live on all 8 studios · Up to 30s · 50 refs",
-      "seedance-2.6-flash": "Fast low-cost Seedance 2.6 Flash (up to 30s)",
-      "seedance-2.5": "Multimodal 30s · 4K · Web $0 Unlimited (ZCRE · Dreamina)",
+      "seedance-2.6-flash": "Fast low-cost Seedance 2.6 Flash (ZCRE 20% off · up to 30s)",
+      "seedance-2.5": "Multimodal 30s · 4K · Dreamina Web $0 Unlimited",
       "seedance-2.5-flash": "High-speed Seedance 2.5 · Web 720p Unlimited",
       "seedance-2.0": "Standard 4K-capable Seedance 2.0",
       "seedance-2.0-fast": "High-speed Seedance 2.0",
@@ -4010,6 +4029,7 @@
       "하위=360p": "Low=360p",
       "2P/초": "2P/s",
       "45초=265C": "45s=265C",
+      "45초 초안·본편": "45s Draft·Master",
       "기본5초=329C": "Base 5s=329C"
     };
 
@@ -4964,8 +4984,109 @@
       hostCall("saveState", { state: snapshot }).catch(() => {});
     }
 
+    let appliedPricingVersion = "";
+
+    function applyRemotePricing(remote) {
+      if (!remote || typeof remote !== "object") return false;
+      const ver = String(remote.version || "").trim();
+      if (ver && ver === appliedPricingVersion) return false;
+
+      const fxBase = (typeof remote.fxKrw === "number" && remote.fxKrw > 100) ? remote.fxKrw : FX_KRW;
+      let changed = false;
+
+      if (Array.isArray(remote.modelCatalog)) {
+        remote.modelCatalog.forEach(rm => {
+          if (!rm || !rm.id) return;
+          const idx = MODEL_CATALOG.findIndex(m => m.id === rm.id);
+          if (idx >= 0) {
+            Object.assign(MODEL_CATALOG[idx], rm);
+          } else {
+            MODEL_CATALOG.push(rm);
+          }
+          changed = true;
+        });
+      }
+
+      if (Array.isArray(remote.quickChipIds) && remote.quickChipIds.length > 0) {
+        QUICK_CHIP_IDS.splice(0, QUICK_CHIP_IDS.length, ...remote.quickChipIds);
+        changed = true;
+      }
+
+      if (remote.platforms && typeof remote.platforms === "object") {
+        Object.keys(remote.platforms).forEach(pid => {
+          const patch = remote.platforms[pid];
+          if (!patch || typeof patch !== "object") return;
+          let target = PLATFORMS.find(p => p.id === pid);
+          if (!target) {
+            if (!patch.name || !Array.isArray(patch.plans)) return;
+            target = {
+              id: pid,
+              name: patch.name,
+              group: patch.group || "multi",
+              url: patch.url || "",
+              color: patch.color || "#38bdf8",
+              conn: patch.conn || "월간 정가",
+              unit: patch.unit || "C",
+              balance: 0,
+              quota: Number(patch.quota) || 1000,
+              dday: "직접 입력",
+              urgent: false,
+              owned: false,
+              plans: [],
+              planIdx: 0,
+              models: {}
+            };
+            PLATFORMS.push(target);
+          }
+
+          ["name", "group", "url", "color", "conn", "unit"].forEach(k => {
+            if (typeof patch[k] === "string" && patch[k]) target[k] = patch[k];
+          });
+          if (typeof patch.quota === "number" && patch.quota > 0) {
+            target.quota = patch.quota;
+          }
+          if (Array.isArray(patch.plans) && patch.plans.length > 0) {
+            target.plans = patch.plans.map(pl => {
+              let usdVal = Number(pl.usd);
+              if (!Number.isFinite(usdVal) || usdVal <= 0) {
+                if (Number(pl.krw) > 0 && Number(pl.credits) > 0) {
+                  usdVal = Number(pl.krw) / Number(pl.credits) / fxBase;
+                } else if (Number(pl.paidUsd) > 0 && Number(pl.credits) > 0) {
+                  usdVal = Number(pl.paidUsd) / Number(pl.credits);
+                } else {
+                  usdVal = 0.01;
+                }
+              }
+              return { label: pl.label || "기본 요금제", usd: usdVal };
+            });
+            if (target.planIdx >= target.plans.length) {
+              target.planIdx = 0;
+            }
+          }
+          if (patch.models && typeof patch.models === "object") {
+            if (!target.models || typeof target.models !== "object") target.models = {};
+            Object.keys(patch.models).forEach(mid => {
+              const mspec = patch.models[mid];
+              if (mspec === null || (mspec && mspec.remove === true)) {
+                delete target.models[mid];
+              } else if (mspec && typeof mspec === "object") {
+                target.models[mid] = mspec;
+              }
+            });
+          }
+          changed = true;
+        });
+      }
+
+      if (ver) appliedPricingVersion = ver;
+      return changed;
+    }
+
     function applySavedState(saved) {
       if (!saved || typeof saved !== "object") return;
+      if (saved.remotePricing && typeof saved.remotePricing === "object") {
+        applyRemotePricing(saved.remotePricing);
+      }
       if (saved.lang === "ko" || saved.lang === "en") {
         state.lang = saved.lang;
       }
@@ -6202,6 +6323,11 @@
           renderAll(false);
         }
         await runFullSync(true);
+      } else {
+        try {
+          const r = await fetch("https://raw.githubusercontent.com/isoinisoi/elworks-program/main/el-fair/pricing.json?_t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+          if (r.ok && applyRemotePricing(await r.json())) renderAll(false);
+        } catch {}
       }
     })();
   </script>
