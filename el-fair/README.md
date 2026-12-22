@@ -39,8 +39,8 @@ Following [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md), your agent au
 ### Standalone App Quick Start (No Python Required)
 
 - **Windows 11**: Download and run **`EL_fair_v1.2.exe`** from **Releases** (if Windows SmartScreen appears on unsigned open-source binaries, click **`More info` → `Run anyway`**).
-- **macOS (Apple Silicon)**: Download **`EL_fair_v1.2_macOS.dmg`** from **Releases**, drag **`EL fair.app`** to **`Applications`**, and on first launch **Right-Click → Open** (or run `xattr -cr "/Applications/EL fair.app"` if macOS Gatekeeper blocks unsigned open-source apps).
-- **Silent Live Rate Card Sync (`pricing.json`)**: Model & plan rates automatically stay up to date from `el-fair/pricing.json` in the background without reinstalling the app.
+- **macOS (Apple Silicon & Intel)**: Download **`EL_fair_v1.2_macOS.dmg`** from **Releases**, drag **`EL fair.app`** to **`Applications`**, and on first launch **Right-Click → Open** (or run `xattr -cr "/Applications/EL fair.app"` if macOS Gatekeeper blocks unsigned open-source apps).
+- **Live Rate-Card & New Resolution Auto-Discovery (`F5` / `↻`)**: Automatically detects newly unlocked resolutions (e.g. `480p` / `4K`), new models, and live discount rate cards directly from ZCRE on `F5` / Refresh (`↻`) & every 30m, plus syncs `el-fair/pricing.json` across all 26 platforms without reinstalling.
 - Click **`[+ Add / Manage Sites]`** to toggle the platforms you use or register a custom site.
 
 ---
@@ -87,8 +87,8 @@ python setup_agent.py add-platform --id fal --name "fal.ai" --url "https://fal.a
 ### 단독 실행 파일 빠른 시작 (Python 설치 불필요)
 
 - **Windows 11**: **Releases**에서 **`EL_fair_v1.2.exe`** 다운로드 후 실행 (미서명 오픈소스 SmartScreen 경고 시 **`추가 정보` → `실행`**).
-- **macOS (Apple Silicon)**: **Releases**에서 **`EL_fair_v1.2_macOS.dmg`** 다운로드 → **`EL fair.app`**을 **`응용 프로그램(Applications)`** 폴더로 드래그 → 최초 실행 시 **우클릭 → 열기** (또는 터미널에서 `xattr -cr "/Applications/EL fair.app"`).
-- **단가표 무음 자동 동기화 (`pricing.json`)**: 사이트별 단가·할인율·신모델이 바뀌면 `el-fair/pricing.json`을 백그라운드에서 자동으로 읽어와 앱 재설치 없이 즉시 반영됩니다.
+- **macOS (Apple Silicon & Intel)**: **Releases**에서 **`EL_fair_v1.2_macOS.dmg`** 다운로드 → **`EL fair.app`**을 **`응용 프로그램(Applications)`** 폴더로 드래그 → 최초 실행 시 **우클릭 → 열기** (또는 터미널에서 `xattr -cr "/Applications/EL fair.app"`).
+- **실시간 신규 화질·단가 자동 감지 (`F5` / `↻` + `pricing.json`)**: `F5` 또는 상단 `↻` 새로고침 시(및 30분 주기로) 지크(ZCRE)에 새로 열린 해상도·신규 모델·실시간 할인 요금표를 서버에서 직접 자동 감지하며, 26개 전체 플랫폼 단가표(`el-fair/pricing.json`)도 앱 재설치 없이 무음 동기화합니다.
 
 ### 프라이버시 & 자동 업데이트 안내
 
