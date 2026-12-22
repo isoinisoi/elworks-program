@@ -38,8 +38,9 @@ Following [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md), your agent au
 
 ### Standalone App Quick Start (No Python Required)
 
-- **Windows 11**: Download and run **`EL_fair_v1.1.exe`** from **Releases** (if Windows SmartScreen appears on unsigned open-source binaries, click **`More info` → `Run anyway`**).
-- **macOS (Apple Silicon)**: Download **`EL_fair_v1.1_macOS.dmg`** from **Releases**, drag **`EL fair.app`** to **`Applications`**, and on first launch **Right-Click → Open** (or run `xattr -cr "/Applications/EL fair.app"` if macOS Gatekeeper blocks unsigned open-source apps).
+- **Windows 11**: Download and run **`EL_fair_v1.2.exe`** from **Releases** (if Windows SmartScreen appears on unsigned open-source binaries, click **`More info` → `Run anyway`**).
+- **macOS (Apple Silicon)**: Download **`EL_fair_v1.2_macOS.dmg`** from **Releases**, drag **`EL fair.app`** to **`Applications`**, and on first launch **Right-Click → Open** (or run `xattr -cr "/Applications/EL fair.app"` if macOS Gatekeeper blocks unsigned open-source apps).
+- **Silent Live Rate Card Sync (`pricing.json`)**: Model & plan rates automatically stay up to date from `el-fair/pricing.json` in the background without reinstalling the app.
 - Click **`[+ Add / Manage Sites]`** to toggle the platforms you use or register a custom site.
 
 ---
@@ -71,12 +72,13 @@ Following [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md), your agent au
 - **외부 브라우저 무의존 내장 1회 로그인**: 앱 내장 `WebView2` 창에서 최초 1회만 로그인하면 백그라운드에서 무음 세션을 유지하고, 세션이 실제로 끊겼을 때만 알려줍니다.
 - **바탕 반투명 슬라이더(`15%~96%`) & 창 크기 비례 스케일링(`414×736 = 100%`)**: 바탕만 반투명하게 비치고 글씨는 100% 선명한 불투명을 유지합니다.
 
-### CLI 명령어 레퍼런스 (`setup_agent.py` 또는 `EL_fair_v1.0.exe`)
+### CLI 명령어 레퍼런스 (`setup_agent.py` 또는 `EL_fair_v1.2.exe`)
 
 ```bash
 python setup_agent.py probe
 python setup_agent.py configure --owned zcre,dreamina,xbrush --import-detected --install-skill --create-shortcut --launch
 python setup_agent.py sync
+python setup_agent.py sync-pricing
 python setup_agent.py set-balance gentri 15000 --conn "Gentri MCP"
 python setup_agent.py deduct zcre 295
 python setup_agent.py add-platform --id fal --name "fal.ai" --url "https://fal.ai/dashboard" --paid-usd 50 --credits 50 --balance 34.5 --rate-720p 0.12
@@ -84,8 +86,9 @@ python setup_agent.py add-platform --id fal --name "fal.ai" --url "https://fal.a
 
 ### 단독 실행 파일 빠른 시작 (Python 설치 불필요)
 
-- **Windows 11**: **Releases**에서 **`EL_fair_v1.1.exe`** 다운로드 후 실행 (미서명 오픈소스 SmartScreen 경고 시 **`추가 정보` → `실행`**).
-- **macOS (Apple Silicon)**: **Releases**에서 **`EL_fair_v1.1_macOS.dmg`** 다운로드 → **`EL fair.app`**을 **`응용 프로그램(Applications)`** 폴더로 드래그 → 최초 실행 시 **우클릭 → 열기** (또는 터미널에서 `xattr -cr "/Applications/EL fair.app"`).
+- **Windows 11**: **Releases**에서 **`EL_fair_v1.2.exe`** 다운로드 후 실행 (미서명 오픈소스 SmartScreen 경고 시 **`추가 정보` → `실행`**).
+- **macOS (Apple Silicon)**: **Releases**에서 **`EL_fair_v1.2_macOS.dmg`** 다운로드 → **`EL fair.app`**을 **`응용 프로그램(Applications)`** 폴더로 드래그 → 최초 실행 시 **우클릭 → 열기** (또는 터미널에서 `xattr -cr "/Applications/EL fair.app"`).
+- **단가표 무음 자동 동기화 (`pricing.json`)**: 사이트별 단가·할인율·신모델이 바뀌면 `el-fair/pricing.json`을 백그라운드에서 자동으로 읽어와 앱 재설치 없이 즉시 반영됩니다.
 
 ### 프라이버시 & 자동 업데이트 안내
 
