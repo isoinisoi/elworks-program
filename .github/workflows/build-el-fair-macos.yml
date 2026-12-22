@@ -68,7 +68,7 @@ jobs:
       - name: Smoke-test Windows imports & pricing loader
         shell: pwsh
         run: |
-          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.2.exe', widget_app.BUILD_RELEASE_FILENAME; p = widget_app.load_cached_or_bundled_pricing(); assert p and 'zcre' in p['platforms']; print('WIN_SMOKE_OK', p['version'])"
+          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, zcre_live_pricing, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.2.exe', widget_app.BUILD_RELEASE_FILENAME; p = widget_app.load_cached_or_bundled_pricing(); assert p and 'zcre' in p['platforms']; print('WIN_SMOKE_OK', p['version'])"
 
       - name: Build EL_fair_v1.2.exe
         shell: pwsh
@@ -85,6 +85,7 @@ jobs:
             --hidden-import clr `
             --hidden-import mcp_bridge `
             --hidden-import session_vault `
+            --hidden-import zcre_live_pricing `
             --hidden-import setup_agent `
             el-fair/widget_app.py
           Get-Item dist/EL_fair_v1.2.exe
@@ -115,7 +116,7 @@ jobs:
 
       - name: Smoke-test macOS imports & generate .icns icon
         run: |
-          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.2_macOS.dmg', widget_app.BUILD_RELEASE_FILENAME; p = widget_app.load_cached_or_bundled_pricing(); assert p and 'zcre' in p['platforms']; print('MACOS_SMOKE_OK', p['version'])"
+          python -c "import sys; sys.path.insert(0, 'el-fair'); import mcp_bridge, session_vault, zcre_live_pricing, setup_agent, widget_app; assert widget_app.BUILD_RELEASE_FILENAME == 'EL_fair_v1.2_macOS.dmg', widget_app.BUILD_RELEASE_FILENAME; p = widget_app.load_cached_or_bundled_pricing(); assert p and 'zcre' in p['platforms']; print('MACOS_SMOKE_OK', p['version'])"
           python -c "from PIL import Image; img = Image.open('el-fair/widget_icon.ico').convert('RGBA').resize((512, 512), Image.LANCZOS); img.save('el-fair/widget_icon.icns', format='ICNS')"
 
       - name: Build EL fair.app bundle
@@ -136,6 +137,7 @@ jobs:
             --hidden-import WebKit \
             --hidden-import mcp_bridge \
             --hidden-import session_vault \
+            --hidden-import zcre_live_pricing \
             --hidden-import setup_agent \
             el-fair/widget_app.py
           test -d "dist/EL fair.app"
