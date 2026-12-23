@@ -1,0 +1,81 @@
+name: Auto-Retry macOS DMG Until Uploaded
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *'
+
+concurrency:
+  group: el-fair-macos-dmg-retry
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check-dmg:
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.chk.outputs.needed }}
+    steps:
+      - id: chk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view el-fair-v1.2.0 --repo ${{ github.repository }} --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'EL_fair_v1.2_macOS.dmg'; then
+            echo "EL_fair_v1.2_macOS.dmg already exists on el-fair-v1.2.0. Nothing to do."
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "EL_fair_v1.2_macOS.dmg still missing. Requesting macOS runner..."
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-macos-retry:
+    needs: check-dmg
+    if: needs.check-dmg.outputs.needed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-26-intel, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies & build DMG
+        run: |
+          python -m pip install --upgrade pip
+          pip install pywebview pyinstaller pillow
+          python -c "from PIL import Image; img = Image.open('el-fair/widget_icon.ico').convert('RGBA').resize((512, 512), Image.LANCZOS); img.save('el-fair/widget_icon.icns', format='ICNS')"
+          pyinstaller --noconfirm --clean --windowed --onedir \
+            --name "EL fair" \
+            --osx-bundle-identifier "com.elworks.elfair" \
+            --icon "el-fair/widget_icon.icns" \
+            --paths "el-fair" \
+            --add-data "el-fair/widget_ui.html:." \
+            --add-data "el-fair/widget_icon.ico:." \
+            --add-data "el-fair/pricing.json:." \
+            --hidden-import webview \
+            --hidden-import webview.platforms.cocoa \
+            --hidden-import objc \
+            --hidden-import Foundation \
+            --hidden-import AppKit \
+            --hidden-import WebKit \
+            --hidden-import mcp_bridge \
+            --hidden-import session_vault \
+            --hidden-import zcre_live_pricing \
+            --hidden-import setup_agent \
+            el-fair/widget_app.py
+          rm -rf dmg_stage EL_fair_v1.2_macOS.dmg
+          mkdir -p dmg_stage
+          cp -R "dist/EL fair.app" dmg_stage/
+          ln -s /Applications dmg_stage/Applications
+          hdiutil create -volname "EL fair v1.2" -srcfolder dmg_stage -ov -format UDZO EL_fair_v1.2_macOS.dmg
+      - name: Upload DMG to Release el-fair-v1.2.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ matrix.runner }}" = "macos-26" ] || ! gh release view el-fair-v1.2.0 --json assets --jq '.assets[].name' | grep -qx 'EL_fair_v1.2_macOS.dmg'; then
+            gh release upload el-fair-v1.2.0 EL_fair_v1.2_macOS.dmg --clobber
+          fi
