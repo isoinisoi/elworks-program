@@ -105,7 +105,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel, macos-15]
+        runner: [macos-26, macos-26-intel]
     runs-on: ${{ matrix.runner }}
     continue-on-error: true
     steps:
@@ -163,6 +163,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "${{ matrix.runner }}" = "macos-15" ] || ! gh release view el-fair-v1.2.0 --json assets --jq '.assets[].name' | grep -qx 'EL_fair_v1.2_macOS.dmg'; then
+          if [ "${{ matrix.runner }}" = "macos-26" ] || ! gh release view el-fair-v1.2.0 --json assets --jq '.assets[].name' | grep -qx 'EL_fair_v1.2_macOS.dmg'; then
             gh release upload el-fair-v1.2.0 EL_fair_v1.2_macOS.dmg --clobber
           fi
