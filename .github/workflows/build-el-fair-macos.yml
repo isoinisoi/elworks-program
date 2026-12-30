@@ -30,6 +30,8 @@ jobs:
           > **License Notice / 라이선스 고지**: Free for personal & creator use, modification, and non-commercial sharing. **Commercial sale, resale, or paid bundling is strictly prohibited (상업적 판매 및 유료 재배포 금지).** See [`LICENSE`](https://github.com/isoinisoi/elworks-program/blob/main/LICENSE).
 
           ### What's New in v1.2.0
+          - **1-Click Joined-Site Removal (`×` + Undo) & Wrapped CPP Filter Tabs**: Hover any joined site card on Overview (`통합 현황판`) to remove (`×`) with 1-click Undo, plus multi-row CPP platform filter tabs.
+          - **Multi-Site Live Sync & xBrush Live Rate Auto-Discovery**: Auto-discovers live `xBrush` `/v1/models` per-second rates alongside `ZCRE` (`v91`), fixes `Morphic`/`Higgsfield`/`Dropshot`/`Gentri` token refresh & 1-time login badges, and dynamically updates D-Day countdowns.
           - **Zero-Touch Live ZCRE Resolution & Rate-Card Auto-Discovery (`F5` / `↻`)**: Pressing `F5` or clicking `↻ Sync` (plus automatic 30m background checks) directly detects newly unlocked resolutions (e.g. `Seedance 2.6 Flash 480p`), newly enabled models, and live backend rate-card updates (`rate_card_version: 83`) with zero manual updates.
           - **Silent Cross-Platform Rate Sync (`pricing.json`)**: Keeps plans, discounts, and model rates across all 26 platforms up to date in the background without reinstalling or restarting.
           - **Live ZCRE v83 Rate Card Included Out-of-the-Box**: Includes `Seedance 2.6 Flash` (`480p` / `720p` / `1080p`, 20% Off), `Seedance 2.6`, `Muse Video 2`, `PixVerse V7`, `Kling 3.0`, `Wan 3.0 / Prime` (65% Off), `HappyWAN / Prime` (36% Off), `Veo 3.1 Fast` (`4K` added), `MiniMax H3`, and `Creator` / `Starter` monthly tiers.
@@ -163,6 +165,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "${{ matrix.runner }}" = "macos-26" ] || ! gh release view el-fair-v1.2.0 --json assets --jq '.assets[].name' | grep -qx 'EL_fair_v1.2_macOS.dmg'; then
-            gh release upload el-fair-v1.2.0 EL_fair_v1.2_macOS.dmg --clobber
-          fi
+          gh release upload el-fair-v1.2.0 EL_fair_v1.2_macOS.dmg --clobber
