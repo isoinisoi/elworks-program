@@ -677,3 +677,147 @@ def discover_live_zcre_pricing(
             pricing["updatedAt"] = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
 
         return changed, pricing
+
+
+XBRUSH_TO_CANONICAL_ID: dict[str, str] = {
+    "seedance-2.6": "seedance-2.6",
+    "seedance-2.6-flash": "seedance-2.6-flash",
+    "seedance-2.5": "seedance-2.5",
+    "seedance-2.5-flash": "seedance-2.5-flash",
+    "seedance-2.0": "seedance-2.0",
+    "seedance-2.0-fast": "seedance-2.0-fast",
+    "seedance-2.0-mini": "seedance-2.0-mini",
+    "wan-3.0-video": "wan-3.0",
+    "wan-3.0-video-ref": "wan-3.0",
+    "wan-3.0-video-prime": "wan-3.0-prime",
+    "wan-3.0-video-prime-ref": "wan-3.0-prime",
+    "kling-v4-5-preview": "kling-4.5-preview",
+    "kling-v4-5-preview-ref": "kling-4.5-preview",
+    "kling-v4": "kling-4.0",
+    "kling-v4-ref": "kling-4.0",
+    "kling-v4-flash": "kling-4.0-omni",
+    "kling-v4-flash-ref": "kling-4.0-omni",
+    "kling-v3": "kling-3.0",
+    "pixverse-v7": "pixverse-v7",
+    "pixverse-v7-ref": "pixverse-v7",
+    "muse-video-2": "muse-video-2",
+    "muse-video-2-ref": "muse-video-2",
+    "gemini-omni-1.1-flash": "gemini-omni-1.2-flash",
+    "gemini-omni-1.2-flash": "gemini-omni-1.2-flash",
+    "minimax-h3": "minimax-h3",
+    "minimax-h3-ref": "minimax-h3",
+    "minimax-h3-max": "minimax-h3-max",
+    "minimax-h3-max-ref": "minimax-h3-max",
+    "grok-imagine-video-1.5": "grok-video-1.5",
+    "grok-imagine-video-1.5-ref": "grok-video-1.5",
+}
+
+
+def discover_live_xbrush_pricing(
+    api_key: str,
+    base_pricing: dict,
+    force: bool = False,
+) -> tuple[bool, dict]:
+    """Queries https://api.xbrush.ai/v1/models to auto-sync live xBrush per-second video rates & resolutions."""
+    clean_key = (api_key or "").strip()
+    if not clean_key or not isinstance(base_pricing, dict):
+        return False, base_pricing
+
+    try:
+        req = urllib.request.Request(
+            "https://api.xbrush.ai/v1/models",
+            headers={
+                "Authorization": f"Bearer {clean_key}",
+                "X-API-Key": clean_key,
+                "Accept": "application/json",
+                "User-Agent": UA_EDG,
+            },
+        )
+        with urllib.request.urlopen(req, timeout=7.0) as resp:
+            raw = resp.read(2_097_152).decode("utf-8", errors="replace")
+        items = json.loads(raw)
+    except Exception:
+        return False, base_pricing
+
+    if not isinstance(items, list):
+        return False, base_pricing
+
+    pricing = copy.deepcopy(base_pricing)
+    catalog: list[dict] = pricing.setdefault("modelCatalog", [])
+    cat_by_id: dict[str, dict] = {str(m["id"]): m for m in catalog if isinstance(m, dict) and m.get("id")}
+    xb_plat = pricing.setdefault("platforms", {}).setdefault("xbrush", {})
+    xb_models: dict[str, dict] = xb_plat.setdefault("models", {})
+
+    discovered: dict[str, dict] = {}
+    for m in items:
+        if not isinstance(m, dict) or m.get("domain") != "video":
+            continue
+        raw_id = str(m.get("id") or "").strip().lower()
+        cid = XBRUSH_TO_CANONICAL_ID.get(raw_id)
+        if not cid:
+            cand = raw_id[:-4] if raw_id.endswith("-ref") else raw_id
+            if cand in cat_by_id:
+                cid = cand
+        if not cid or cid not in cat_by_id:
+            continue
+
+        p_obj = m.get("pricing") if isinstance(m.get("pricing"), dict) else {}
+        if p_obj.get("calType") != "perSecond":
+            continue
+        pt_cfg = p_obj.get("pointConfig") if isinstance(p_obj.get("pointConfig"), dict) else {}
+        rates: dict[str, float] = {}
+        for rk, rv in pt_cfg.items():
+            nr = normalize_res_token(str(rk))
+            if nr and isinstance(rv, (int, float)) and rv > 0:
+                rates[nr] = round(float(rv), 2)
+        if not rates:
+            continue
+
+        vref_rates: dict[str, float] = {}
+        ref_v = p_obj.get("referenceVideo") if isinstance(p_obj.get("referenceVideo"), dict) else {}
+        ref_pt = ref_v.get("pointConfig") if isinstance(ref_v.get("pointConfig"), dict) else {}
+        for rk, rv in ref_pt.items():
+            nr = normalize_res_token(str(rk))
+            if nr and isinstance(rv, (int, float)) and rv > 0:
+                vref_rates[nr] = round(float(rv), 2)
+
+        slot = discovered.setdefault(cid, {"rates": {}, "vrefAddRates": {}})
+        # Non-ref entry takes precedence for base rates; ref entry enriches vrefAddRates
+        if not raw_id.endswith("-ref") or not slot["rates"]:
+            slot["rates"].update(rates)
+        if vref_rates:
+            slot["vrefAddRates"].update(vref_rates)
+
+    if not discovered:
+        return False, base_pricing
+
+    sig = hashlib.sha1(json.dumps(discovered, sort_keys=True).encode("utf-8")).hexdigest()[:10]
+    prev_sig = str(pricing.get("xbrushModelsSig") or "")
+    if not force and sig == prev_sig:
+        return False, pricing
+
+    changed = False
+    for cid, spec in discovered.items():
+        prev_e = xb_models.get(cid) if isinstance(xb_models.get(cid), dict) else {}
+        new_e = copy.deepcopy(prev_e)
+        new_e["rates"] = {r: spec["rates"][r] for r in sort_res_list(spec["rates"].keys())}
+        if spec["vrefAddRates"]:
+            new_e["vrefAddRates"] = {r: spec["vrefAddRates"][r] for r in sort_res_list(spec["vrefAddRates"].keys())}
+        if new_e != prev_e:
+            xb_models[cid] = new_e
+            changed = True
+        if cid in cat_by_id:
+            merged_res = sort_res_list(set(cat_by_id[cid].get("res") or []) | set(new_e["rates"].keys()))
+            if merged_res != cat_by_id[cid].get("res"):
+                cat_by_id[cid]["res"] = merged_res
+                changed = True
+
+    if changed or sig != prev_sig:
+        pricing["xbrushModelsSig"] = sig
+        base_ver = str(pricing.get("version") or "2026.12.31.1").split("+")[0]
+        rc_part = f"rc{pricing.get('zcreRateCardVersion', 'pub')}"
+        pricing["version"] = f"{base_ver}+live.{rc_part}.xb{sig[:6]}"
+        pricing["updatedAt"] = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
+        return True, pricing
+
+    return False, pricing

@@ -574,6 +574,7 @@
     }
 
     .mini-credit-cell {
+      position: relative;
       padding: 3px 11px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.055);
       display: flex;
@@ -591,6 +592,84 @@
     }
     .mini-credit-cell:hover {
       background-color: rgba(255, 255, 255, 0.065);
+    }
+
+    .mc-rm-btn {
+      opacity: 0;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background-color: rgba(12, 17, 24, 0.85);
+      color: var(--ink-3);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 110ms ease-out, color 110ms ease-out, border-color 110ms ease-out, background-color 110ms ease-out;
+    }
+    .mini-credit-cell:hover .mc-rm-btn,
+    .mc-rm-btn:focus-visible {
+      opacity: 1;
+    }
+    .mc-rm-btn:hover {
+      border-color: rgba(248, 113, 113, 0.65);
+      background-color: rgba(248, 113, 113, 0.20);
+      color: #fca5a5;
+    }
+
+    .mc-login-pill {
+      height: 15px;
+      padding: 0 5px;
+      border-radius: 4px;
+      border: 1px solid var(--accent-border);
+      background-color: var(--accent-dim);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mc-login-pill:hover {
+      background-color: var(--accent);
+      color: var(--ink-dark);
+    }
+    .mc-login-pill.warn {
+      border-color: rgba(245, 158, 11, 0.55);
+      background-color: rgba(245, 158, 11, 0.16);
+      color: var(--warn);
+    }
+    .mc-login-pill.warn:hover {
+      background-color: var(--warn);
+      color: var(--ink-dark);
+    }
+
+    .undo-remove-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 12px;
+      background-color: rgba(18, 25, 36, 0.88);
+      border-bottom: 1px solid var(--hairline-strong);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .undo-remove-bar.visible {
+      display: flex;
     }
 
     .mc-top {
@@ -1126,16 +1205,19 @@
 
     .cd-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px 6px;
     }
 
     .cd-head-right {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-left: auto;
     }
 
     .cd-dday {
@@ -1981,11 +2063,11 @@
 
     .cpp-filter-strip {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 4px;
       padding: 7px 10px;
       border-bottom: 1px solid var(--hairline);
-      overflow-x: auto;
       flex-shrink: 0;
     }
     .cpp-filter-pill {
@@ -2206,6 +2288,11 @@
         <div class="cpp-mode-ribbon" id="cppModeRibbon">
           <span id="cppRibbonText">CPP 모드 · 사이트의 CPP 체크박스를 켜면 옆에 숙제 창이 붙습니다</span>
           <button type="button" class="cpp-ribbon-close" id="btnCloseCppMode">닫기</button>
+        </div>
+
+        <div class="undo-remove-bar" id="undoRemoveSiteBar" role="status">
+          <span id="undoRemoveSiteText">가입 사이트에서 제외됨</span>
+          <button type="button" class="open-web-btn" id="btnUndoRemoveSite" style="height:19px; color:var(--accent); border-color:var(--accent-border);">되돌리기</button>
         </div>
       </section>
 
@@ -4073,14 +4160,35 @@
         .replace(/입점/g, "Listed");
     }
 
+    function refreshDdayCountdown(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/^(\d{1,2})\/(\d{1,2})\s*(리셋|만료|지급)\s*\(D-\d+\)$/);
+      if (!m) return s;
+      const mon = Number(m[1]);
+      const day = Number(m[2]);
+      const kind = m[3];
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      for (const yr of [now.getFullYear(), now.getFullYear() + 1]) {
+        const candUtc = Date.UTC(yr, mon - 1, day);
+        const diff = Math.round((candUtc - todayUtc) / 86400000);
+        if (diff >= -15) {
+          return `${mon}/${day} ${kind}(D-${Math.max(0, diff)})`;
+        }
+      }
+      return s;
+    }
+
     function trDynamicBadge(raw) {
-      const s = String(raw || "");
+      const s = refreshDdayCountdown(raw);
       if (!s || !isEn()) return s;
       const exact = {
         "직접 입력": "Manual",
         "직접 설정": "Manual",
         "직접 등록": "Custom",
         "내장 1회 로그인": "1-Time Sign-in",
+        "1회 로그인 필요": "Sign-in Needed",
+        "재로그인 필요": "Re-login Needed",
         "REST API 자동": "REST API Auto",
         "MCP 서버 연동": "MCP Server",
         "수동 · AI 차감": "Manual · AI Sync",
@@ -4683,6 +4791,72 @@
       });
     }
 
+    function isPlatformLiveConnected(p) {
+      if (!p) return false;
+      const isDisc = (state.disconnectedIds || []).includes(p.id);
+      if (isDisc) return false;
+      const hasCustomConnector = Boolean((state.connectors || {})[p.id]);
+      return (state.connectedIds || []).includes(p.id) || hasCustomConnector;
+    }
+
+    let lastRemovedSite = null;
+    let undoRemoveTimer = null;
+
+    function removeJoinedPlatform(pid, permanentDeleteCustom = false) {
+      const idx = PLATFORMS.findIndex(x => x.id === pid);
+      if (idx < 0) return;
+      const p = PLATFORMS[idx];
+      const dispName = trPlatformName(p);
+      const isCustom = Boolean(p.isCustom || String(p.id).startsWith("custom-"));
+
+      if (permanentDeleteCustom && isCustom) {
+        lastRemovedSite = { kind: "custom-delete", snapshot: JSON.parse(JSON.stringify(p)), idx };
+        PLATFORMS.splice(idx, 1);
+      } else {
+        lastRemovedSite = { kind: "hide", pid: p.id };
+        p.owned = false;
+      }
+      state.disconnectedIds = (state.disconnectedIds || []).filter(x => x !== pid);
+      persistDesktopState();
+      renderAll(false);
+
+      const bar = document.getElementById("undoRemoveSiteBar");
+      const txt = document.getElementById("undoRemoveSiteText");
+      const btn = document.getElementById("btnUndoRemoveSite");
+      if (bar && txt && btn) {
+        txt.textContent = isEn()
+          ? `${dispName} removed from joined sites`
+          : `${dispName} — 내 가입 사이트에서 제외됨`;
+        btn.textContent = t("되돌리기", "Undo");
+        bar.classList.add("visible");
+        if (undoRemoveTimer) clearTimeout(undoRemoveTimer);
+        undoRemoveTimer = setTimeout(() => {
+          bar.classList.remove("visible");
+          lastRemovedSite = null;
+        }, 5500);
+      }
+    }
+
+    function undoRemoveJoinedPlatform() {
+      if (!lastRemovedSite) return;
+      if (lastRemovedSite.kind === "custom-delete" && lastRemovedSite.snapshot) {
+        const snap = lastRemovedSite.snapshot;
+        snap.owned = true;
+        if (!PLATFORMS.some(x => x.id === snap.id)) {
+          PLATFORMS.splice(Math.min(lastRemovedSite.idx, PLATFORMS.length), 0, snap);
+        }
+      } else if (lastRemovedSite.pid) {
+        const p = PLATFORMS.find(x => x.id === lastRemovedSite.pid);
+        if (p) p.owned = true;
+      }
+      lastRemovedSite = null;
+      if (undoRemoveTimer) clearTimeout(undoRemoveTimer);
+      const bar = document.getElementById("undoRemoveSiteBar");
+      if (bar) bar.classList.remove("visible");
+      persistDesktopState();
+      renderAll(false);
+    }
+
     function renderGlance(animate = false) {
       const meta = getModelMeta(state.model);
       const evaluatedAll = PLATFORMS.map(p => ({ p, q: quotePlatformFor(p, state.model, state.res, state.dur, state.vref, state.audioOn) }));
@@ -4733,6 +4907,13 @@
           const dispName = trPlatformName(p);
           const dispDday = trDynamicBadge(p.dday);
           const isCpp = Boolean((state.cppPlatforms || {})[p.id]);
+          const canWebLogin = Boolean(p.url && !DIRECT_SYNC_ONLY_IDS.has(p.id));
+          const isDisc = (state.disconnectedIds || []).includes(p.id);
+          const isConn = isPlatformLiveConnected(p);
+          const needLoginBtn = IS_DESKTOP_HOST && canWebLogin && (!isConn || isDisc);
+          const loginPillHtml = needLoginBtn
+            ? `<button type="button" class="mc-login-pill ${isDisc ? "warn" : ""}" data-mc-login="${p.id}" title="${isDisc ? t("세션 만료 — 클릭해 다시 로그인", "Session expired — click to re-login") : t("클릭해 1회 로그인하면 잔액이 자동 갱신됩니다", "Click for 1-time sign-in to enable auto-sync")}">${isDisc ? t("재로그인", "Re-login") : t("1회 로그인", "Sign in")}</button>`
+            : `<span style="color:${p.urgent ? "var(--warn)" : "var(--ink-3)"}; overflow:hidden; text-overflow:ellipsis;">${dispDday}</span>`;
           const cppChkHtml = state.cppMode
             ? `<label class="cpp-check-label ${isCpp ? "checked" : ""}" data-cpp-wrap="${p.id}" title="${t("이 사이트 CPP 여부 체크", "Mark this site as CPP")}"><input type="checkbox" data-cpp-pid="${p.id}" ${isCpp ? "checked" : ""} />CPP</label>`
             : "";
@@ -4744,11 +4925,14 @@
                 <span class="mc-name">${dispName}</span>
                 ${cppChkHtml}
               </div>
-              <span class="mc-fiat num">${fmtFiat(q.walletFiat)}</span>
+              <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                <span class="mc-fiat num">${fmtFiat(q.walletFiat)}</span>
+                <button type="button" class="mc-rm-btn" data-mc-rm="${p.id}" title="${isEn() ? `Remove ${dispName} from joined sites` : `${p.name} — 내 가입 사이트에서 제외`}">×</button>
+              </div>
             </div>
             <div class="mc-sub num">
               <span>${fmtNum(p.balance)} ${p.unit}</span>
-              <span style="color:${p.urgent ? "var(--warn)" : "var(--ink-3)"}; overflow:hidden; text-overflow:ellipsis;">${dispDday}</span>
+              ${loginPillHtml}
             </div>
             <div class="mc-bar-track">
               <div class="mc-bar-fill" style="width:${pct}%; background-color:${p.urgent ? "var(--warn)" : p.color};"></div>
@@ -4764,6 +4948,20 @@
                 setPlatformCpp(p.id, ev.target.checked);
               });
             }
+          }
+          const mcLogin = cell.querySelector("[data-mc-login]");
+          if (mcLogin) {
+            mcLogin.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              hostCall("loginPlatform", { platformId: p.id, url: p.url || "", name: dispName, lang: state.lang }, 15000);
+            });
+          }
+          const mcRm = cell.querySelector("[data-mc-rm]");
+          if (mcRm) {
+            mcRm.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              removeJoinedPlatform(p.id, false);
+            });
           }
           cell.addEventListener("click", () => switchTab("credits"));
           cGrid.appendChild(cell);
@@ -5022,8 +5220,13 @@
 
     function applyRemotePricing(remote) {
       if (!remote || typeof remote !== "object") return false;
-      const ver = String(remote.version || "").trim();
-      if (ver && ver === appliedPricingVersion) return false;
+      const verSig = [
+        String(remote.version || "").trim(),
+        String(remote.zcreRateCardVersion || ""),
+        String(remote.xbrushModelsSig || ""),
+        String(remote.updatedAt || "")
+      ].join("|");
+      if (verSig !== "|||" && verSig === appliedPricingVersion) return false;
 
       const fxBase = (typeof remote.fxKrw === "number" && remote.fxKrw > 100) ? remote.fxKrw : FX_KRW;
       let changed = false;
@@ -5112,7 +5315,7 @@
         });
       }
 
-      if (ver) appliedPricingVersion = ver;
+      if (verSig !== "|||") appliedPricingVersion = verSig;
       return changed;
     }
 
@@ -5329,8 +5532,8 @@
             <div style="font-size:9.8px; color:var(--ink-2); margin-top:2px; padding-left:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${planSummary}</div>
           </div>
           <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-            ${isCustom ? `<button type="button" class="open-web-btn" data-edit-custom="${p.id}" style="height:22px;">${t("편집", "Edit")}</button>` : ""}
-            <button type="button" class="site-join-pill ${joined ? "joined" : ""}">${joined ? t("가입됨 ✓", "Joined ✓") : t("+ 추가", "+ Join")}</button>
+            ${isCustom ? `<button type="button" class="open-web-btn" data-edit-custom="${p.id}" style="height:22px;">${t("편집", "Edit")}</button><button type="button" class="remove-site-btn" data-del-custom="${p.id}" style="height:22px;">${t("삭제", "Delete")}</button>` : ""}
+            <button type="button" class="site-join-pill ${joined ? "joined" : ""}" title="${joined ? t("클릭하면 내 가입 사이트에서 해제됩니다", "Click to remove from joined sites") : t("클릭하면 내 가입 사이트에 추가됩니다", "Click to add to joined sites")}">${joined ? t("가입됨 ✓", "Joined ✓") : t("+ 추가", "+ Join")}</button>
           </div>
         `;
 
@@ -5342,10 +5545,22 @@
           });
         }
 
+        const delCustomBtn = row.querySelector("[data-del-custom]");
+        if (delCustomBtn) {
+          delCustomBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            removeJoinedPlatform(p.id, true);
+          });
+        }
+
         row.addEventListener("click", () => {
-          p.owned = !(p.owned === true);
-          persistDesktopState();
-          renderAll(false);
+          if (p.owned === true) {
+            removeJoinedPlatform(p.id, false);
+          } else {
+            p.owned = true;
+            persistDesktopState();
+            renderAll(false);
+          }
         });
         box.appendChild(row);
       });
@@ -5377,8 +5592,7 @@
 
         const canWebLogin = Boolean(p.url && !DIRECT_SYNC_ONLY_IDS.has(p.id));
         const isDisconnected = (state.disconnectedIds || []).includes(p.id);
-        const hasDirectBridge = /^(API|CLI|MCP)/.test(String(p.conn || "")) || Boolean((state.connectors || {})[p.id]);
-        const isConnected = (state.connectedIds || []).includes(p.id) || hasDirectBridge;
+        const isConnected = isPlatformLiveConnected(p);
 
         const dispPName = trPlatformName(p);
         const isCpp = Boolean((state.cppPlatforms || {})[p.id]);
@@ -5422,7 +5636,7 @@
               ${loginBtnHtml}
               ${editBtnHtml}
               ${webBtnHtml}
-              <button type="button" class="remove-site-btn" title="${isEn() ? `Hide ${dispPName} from joined list` : `${p.name}을(를) 내 가입 목록에서 숨기기`}">${t("제거", "Hide")}</button>
+              <button type="button" class="remove-site-btn" title="${isEn() ? `Remove ${dispPName} from joined sites` : `${p.name} — 내 가입 사이트에서 해제`}">${t("가입 해제", "Remove")}</button>
             </div>
           </div>
           <div style="display:flex; align-items:center; justify-content:space-between; font-size:11px; gap:6px;" class="num">
@@ -5474,9 +5688,7 @@
         const rmBtn = row.querySelector(".remove-site-btn");
         rmBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          p.owned = false;
-          persistDesktopState();
-          renderAll(false);
+          removeJoinedPlatform(p.id, false);
         });
 
         const balIn = row.querySelector(".bal-edit-input");
@@ -5700,7 +5912,8 @@
         };
         const scopeCnt = state.cppView === "todo" ? todoTotal : allHws.length;
         mkPill("all", isEn() ? `All (${scopeCnt})` : `전체 (${scopeCnt})`);
-        cppPids.forEach(pid => {
+        const filterPids = Array.from(new Set([...cppPids, ...allHws.map(h => h.platformId).filter(id => id && id !== "general")]));
+        filterPids.forEach(pid => {
           const p = PLATFORMS.find(x => x.id === pid);
           if (!p) return;
           const cnt = state.cppView === "todo"
@@ -5873,7 +6086,6 @@
         const directRes = await hostCall("syncDirect", {}, 15000);
         if (directRes && directRes.updates) {
           applyLiveBalanceUpdates(directRes.updates);
-          persistDesktopState();
           renderAll(true);
         }
 
@@ -5891,7 +6103,6 @@
             }
             if (fullRes.updates && fullRes.count > 0) {
               applyLiveBalanceUpdates(fullRes.updates);
-              persistDesktopState();
               const ts = fullRes.syncedAt || directRes?.syncedAt || t("완료", "Done");
               lbl.textContent = ts;
               document.getElementById("footerSyncStatus").textContent = `${fullRes.count} ACTIVE · ${ts}`;
@@ -6041,6 +6252,7 @@
     document.getElementById("btnJumpCustomFromCat").addEventListener("click", () => openSiteManager("custom", null));
     document.getElementById("btnDoneSiteSelect").addEventListener("click", () => switchTab("glance"));
     document.getElementById("btnCancelCustomEdit").addEventListener("click", () => openSiteManager("catalog", null));
+    document.getElementById("btnUndoRemoveSite").addEventListener("click", () => undoRemoveJoinedPlatform());
 
     document.getElementById("inSiteSearch").addEventListener("input", (e) => {
       state.siteSearch = e.target.value || "";

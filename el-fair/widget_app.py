@@ -47,7 +47,7 @@ from session_vault import (
     save_vault,
     sync_web_wallets_native,
 )
-from zcre_live_pricing import discover_live_zcre_pricing, sort_res_list
+from zcre_live_pricing import discover_live_xbrush_pricing, discover_live_zcre_pricing, sort_res_list
 
 sys.dont_write_bytecode = True
 
@@ -232,8 +232,57 @@ def write_pricing_cache(payload: dict) -> None:
     os.replace(str(tmp), str(PRICING_CACHE_PATH))
 
 
+def _refresh_dday_badge_str(dday: str) -> str:
+    """Dynamically recalculates 'M/D (리셋|만료|지급)(D-N)' against today's real KST/JST date."""
+    s = str(dday or "").strip()
+    m = re.match(r"^(\d{1,2})/(\d{1,2})\s*(리셋|만료|지급)\s*\(D-\d+\)$", s)
+    if not m:
+        return s
+    mon, day, kind = int(m.group(1)), int(m.group(2)), m.group(3)
+    today = dt.datetime.now(KST_JST).date()
+    for yr in (today.year, today.year + 1):
+        try:
+            cand = dt.date(yr, mon, day)
+        except ValueError:
+            return s
+        diff = (cand - today).days
+        if diff >= -15:
+            return f"{mon}/{day} {kind}(D-{max(0, diff)})"
+    return s
+
+
+def _detect_active_direct_platforms(cfg: dict) -> set[str]:
+    """Returns platform IDs that genuinely have an active local CLI/REST/MCP direct bridge right now."""
+    active: set[str] = set()
+    if _resolve_dreamina_bin():
+        active.add("dreamina")
+    servers = scan_local_mcp_servers()
+    if _read_xbrush_key(cfg, servers=servers):
+        active.add("xbrush")
+    for rest_pid in DIRECT_REST_SPECS:
+        if extract_api_key_from_mcp_or_env(rest_pid, cfg=cfg, servers=servers):
+            active.add(rest_pid)
+    connectors = cfg.get("connectors") if isinstance(cfg.get("connectors"), dict) else {}
+    for c_pid, c_spec in connectors.items():
+        if isinstance(c_spec, dict) and c_spec.get("type") in ("rest", "cli", "mcp"):
+            active.add(str(c_pid))
+    for srv in servers:
+        pid = srv.get("platformId")
+        tr = srv.get("transport")
+        if not pid or pid in active or tr not in ("stdio", "http"):
+            continue
+        cmd = str(srv.get("command") or "").lower()
+        args = [str(a).lower() for a in (srv.get("args") or [])]
+        if "mcp-remote" in cmd or any("mcp-remote" in a for a in args):
+            continue
+        if tr == "http" and not (srv.get("headers") or srv.get("env")):
+            continue
+        active.add(pid)
+    return active
+
+
 def _overlay_cached_live_zcre(remote: dict, prev: dict | None) -> dict:
-    """Preserves live-discovered ZCRE rates/resolutions from local cache when merging remote pricing.json."""
+    """Preserves live-discovered ZCRE & xBrush rates/resolutions from local cache when merging remote pricing.json."""
     if not isinstance(prev, dict) or not isinstance(remote, dict):
         return remote
     prev_rc = prev.get("zcreRateCardVersion")
@@ -258,6 +307,12 @@ def _overlay_cached_live_zcre(remote: dict, prev: dict | None) -> dict:
         prev_zm = ((prev.get("platforms") or {}).get("zcre") or {}).get("models")
         if isinstance(prev_zm, dict) and prev_zm:
             remote.setdefault("platforms", {}).setdefault("zcre", {})["models"] = prev_zm
+
+    if prev.get("xbrushModelsSig") and not remote.get("xbrushModelsSig"):
+        remote["xbrushModelsSig"] = prev["xbrushModelsSig"]
+        prev_xb = ((prev.get("platforms") or {}).get("xbrush") or {}).get("models")
+        if isinstance(prev_xb, dict) and prev_xb:
+            remote.setdefault("platforms", {}).setdefault("xbrush", {})["models"] = prev_xb
     return remote
 
 
@@ -1007,11 +1062,19 @@ class WidgetApi:
     def get_state(self) -> dict:
         cfg = load_saved_config()
         vault = load_vault(VAULT_PATH)
-        wv_conn = set(vault.get("wvConnectedPlatforms") or [])
+        disc_set = set(cfg.get("disconnectedPlatforms") or [])
+        wv_conn = (set(vault.get("wvConnectedPlatforms") or []) - disc_set) | _detect_active_direct_platforms(cfg)
         live_b = cfg.get("liveBalances") if isinstance(cfg.get("liveBalances"), dict) else {}
-        for k, v in live_b.items():
-            if isinstance(v, dict) and str(v.get("conn") or "").startswith(("API", "CLI", "MCP")):
-                wv_conn.add(k)
+        for pid, v in live_b.items():
+            if not isinstance(v, dict):
+                continue
+            if v.get("dday"):
+                v["dday"] = _refresh_dday_badge_str(str(v["dday"]))
+            if pid not in wv_conn and pid not in ("suno",):
+                c_txt = str(v.get("conn") or "")
+                if "실시간" in c_txt:
+                    v["conn"] = "재로그인 필요" if pid in disc_set else "1회 로그인 필요"
+        cfg["liveBalances"] = live_b
         cfg["connectedPlatforms"] = sorted(wv_conn)
         cfg["currentReleaseFile"] = get_installed_release_filename(cfg)
         cfg["isFrozen"] = IS_FROZEN
@@ -1021,13 +1084,14 @@ class WidgetApi:
         return cfg
 
     def sync_live_pricing(self, force: bool = False) -> dict:
-        """1) GitHub pricing.json 동기화 + 2) 지크(ZCRE) 실시간 신규 화질·모델·요금표 직접 조회·캐시."""
+        """1) GitHub pricing.json 동기화 + 2) 지크(ZCRE) 및 xBrush 실시간 신규 화질·모델·요금표 직접 조회·캐시."""
         cfg = load_saved_config()
         prev = load_cached_or_bundled_pricing()
         prev_ver = str((prev or {}).get("version") or "")
         rem_chg, remote = fetch_and_cache_remote_pricing(cfg)
         working = remote if isinstance(remote, dict) else (prev or {})
         z_chg = False
+        xb_chg = False
         if working:
             try:
                 z_chg, working = discover_live_zcre_pricing(
@@ -1037,17 +1101,28 @@ class WidgetApi:
                     wv_upsert_cookies_cb=self._wv_upsert_cookies if self._form is not None else None,
                     force=force,
                 )
-                if z_chg or rem_chg:
-                    write_pricing_cache(working)
             except Exception:
                 pass
+            try:
+                xb_key = _read_xbrush_key(cfg)
+                if xb_key:
+                    xb_chg, working = discover_live_xbrush_pricing(
+                        api_key=xb_key,
+                        base_pricing=working,
+                        force=force,
+                    )
+            except Exception:
+                pass
+            if z_chg or xb_chg or rem_chg:
+                write_pricing_cache(working)
         new_ver = str((working or {}).get("version") or "")
-        changed = bool(rem_chg or z_chg or (new_ver and new_ver != prev_ver))
+        changed = bool(rem_chg or z_chg or xb_chg or (new_ver and new_ver != prev_ver))
         return {
             "ok": bool(working),
             "changed": changed,
             "version": new_ver,
             "zcreRateCardVersion": (working or {}).get("zcreRateCardVersion"),
+            "xbrushModelsSig": (working or {}).get("xbrushModelsSig"),
             "pricing": working if working else None,
         }
 
@@ -1095,10 +1170,9 @@ class WidgetApi:
             return
         try:
             vault = load_vault(VAULT_PATH)
-            conn_pids = set(vault.get("wvConnectedPlatforms") or [])
             allowed_domains: list[str] = []
-            for pid in conn_pids:
-                for u in PLATFORM_COOKIE_ORIGINS.get(pid, ()):
+            for origins in PLATFORM_COOKIE_ORIGINS.values():
+                for u in origins:
                     host = urllib.parse.urlparse(u).hostname or ""
                     if host:
                         allowed_domains.append(host.lower())
@@ -1550,7 +1624,7 @@ class WidgetApi:
             else:
                 disconnected = [pid for pid in (web_res.get("disconnected") or []) if pid not in updates]
 
-            conn_platforms = set(web_res.get("connectedPlatforms") or [])
+            conn_platforms = set(web_res.get("connectedPlatforms") or []) | _detect_active_direct_platforms(cfg)
             for pid in updates:
                 conn_platforms.add(pid)
 
@@ -1562,6 +1636,16 @@ class WidgetApi:
                 cached[pid] = pdata
                 if "balance" in pdata:
                     manual[pid] = pdata["balance"]
+            disc_set = set(disconnected)
+            for pid, v in cached.items():
+                if not isinstance(v, dict):
+                    continue
+                if v.get("dday"):
+                    v["dday"] = _refresh_dday_badge_str(str(v["dday"]))
+                if pid not in conn_platforms and pid not in ("suno",):
+                    c_txt = str(v.get("conn") or "")
+                    if "실시간" in c_txt:
+                        v["conn"] = "재로그인 필요" if pid in disc_set else "1회 로그인 필요"
             cfg["liveBalances"] = cached
             if manual:
                 cfg["manualBalances"] = manual
@@ -1759,6 +1843,7 @@ public class DCompGlassForm : Form {
             core.AddWebResourceRequestedFilter("https://api.morphic.com/v1/*", CoreWebView2WebResourceContext.All);
             core.AddWebResourceRequestedFilter("https://api2.newtake.tv/api/*", CoreWebView2WebResourceContext.All);
             core.AddWebResourceRequestedFilter("https://api.aistudio.dropshot.io/v1/*", CoreWebView2WebResourceContext.All);
+            core.AddWebResourceRequestedFilter("https://fnf-api-gw.higgsfield.ai/*", CoreWebView2WebResourceContext.All);
         } catch { }
 
         core.WebResourceRequested += delegate(object sender, CoreWebView2WebResourceRequestedEventArgs e) {
@@ -1770,12 +1855,19 @@ public class DCompGlassForm : Form {
                     this._authCb("header:gentri:authorization", u, h.GetHeader("Authorization"));
                 } else if (u.IndexOf("zcre.co.kr/api/", StringComparison.OrdinalIgnoreCase) >= 0 && h.Contains("Authorization")) {
                     this._authCb("header:zcre:authorization", u, h.GetHeader("Authorization"));
-                } else if (u.IndexOf("api.morphic.com/v1/", StringComparison.OrdinalIgnoreCase) >= 0 && h.Contains("x-morphic-org-id")) {
-                    this._authCb("header:morphic:x-morphic-org-id", u, h.GetHeader("x-morphic-org-id"));
+                } else if (u.IndexOf("api.morphic.com/v1/", StringComparison.OrdinalIgnoreCase) >= 0) {
+                    if (h.Contains("x-morphic-org-id")) {
+                        this._authCb("header:morphic:x-morphic-org-id", u, h.GetHeader("x-morphic-org-id"));
+                    }
+                    if (h.Contains("Authorization")) {
+                        this._authCb("header:morphic:authorization", u, h.GetHeader("Authorization"));
+                    }
                 } else if (u.IndexOf("api2.newtake.tv/api/", StringComparison.OrdinalIgnoreCase) >= 0 && h.Contains("token")) {
                     this._authCb("header:newtake:token", u, h.GetHeader("token"));
                 } else if (u.IndexOf("api.aistudio.dropshot.io/v1/", StringComparison.OrdinalIgnoreCase) >= 0 && h.Contains("Authorization")) {
                     this._authCb("header:dropshot:authorization", u, h.GetHeader("Authorization"));
+                } else if (u.IndexOf("fnf-api-gw.higgsfield.ai/", StringComparison.OrdinalIgnoreCase) >= 0 && h.Contains("Authorization")) {
+                    this._authCb("header:higgsfield:authorization", u, h.GetHeader("Authorization"));
                 }
             } catch { }
         };

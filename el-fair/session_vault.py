@@ -482,7 +482,12 @@ def _poll_gentri(opener, vault: dict) -> tuple[str, dict | None]:
 
 def _poll_dropshot(opener, vault: dict) -> tuple[str, dict | None]:
     tok = str((vault.get("tokens") or {}).get("dropshotIdToken") or "").strip()
+    if not tok:
+        cap_auth = str(((vault.get("capturedHeaders") or {}).get("dropshot") or {}).get("authorization") or "").strip()
+        if cap_auth:
+            tok = cap_auth.replace("Bearer ", "").replace("bearer ", "").strip()
     ttl = _jwt_remaining_sec(tok) if tok else None
+    had_prior_tok = bool(tok)
 
     if not tok or (ttl is not None and ttl <= 180):
         st_s, sj = _req_json(
@@ -494,9 +499,9 @@ def _poll_dropshot(opener, vault: dict) -> tuple[str, dict | None]:
             tok = str(sj["idToken"]).strip()
             vault.setdefault("tokens", {})["dropshotIdToken"] = tok
         elif st_s == 200 and isinstance(sj, dict) and not sj.get("user"):
-            return "no_session", None
+            return ("need_bg_refresh" if had_prior_tok else "no_session"), None
         elif st_s in (401, 403):
-            return "auth_expired", None
+            return ("need_bg_refresh" if had_prior_tok else "auth_expired"), None
 
     if not tok:
         return "no_session", None
@@ -519,7 +524,7 @@ def _poll_dropshot(opener, vault: dict) -> tuple[str, dict | None]:
                 headers={"Authorization": f"Bearer {tok2}", "Origin": "https://aistudio.dropshot.io", "Referer": "https://aistudio.dropshot.io/"},
             )
         if st_c in (401, 403):
-            return "auth_expired", None
+            return "need_bg_refresh", None
 
     if st_c != 200 or cj is None:
         return "transient_err", None
@@ -528,13 +533,23 @@ def _poll_dropshot(opener, vault: dict) -> tuple[str, dict | None]:
 
 
 def _poll_morphic(opener, vault: dict) -> tuple[str, dict | None]:
-    org_id = str(((vault.get("capturedHeaders") or {}).get("morphic") or {}).get("x-morphic-org-id") or "").strip()
+    morphic_hdrs = (vault.get("capturedHeaders") or {}).get("morphic") or {}
+    org_id = str(morphic_hdrs.get("x-morphic-org-id") or "").strip()
     base_h = {"Origin": "https://studio.morphic.com", "Referer": "https://studio.morphic.com/home"}
+
+    # Mint fresh Clerk JWT via clerk.morphic.com (since Clerk __session expires every 60s)
+    c_st, jwt = _mint_clerk_jwt(opener, "https://clerk.morphic.com/v1", "https://studio.morphic.com")
+    if c_st == "ok" and jwt:
+        base_h["Authorization"] = f"Bearer {jwt}"
+    else:
+        saved_auth = str(morphic_hdrs.get("authorization") or "").strip()
+        if saved_auth and (_jwt_remaining_sec(saved_auth) or 0) > 15:
+            base_h["Authorization"] = saved_auth if saved_auth.lower().startswith("bearer ") else f"Bearer {saved_auth}"
 
     if not org_id:
         st_me, me_j = _req_json(opener, "https://api.morphic.com/v1/auth/me", headers=base_h)
         if st_me in (401, 403):
-            return "no_session", None
+            return ("need_bg_refresh" if morphic_hdrs.get("authorization") else "no_session"), None
         if st_me == 200 and isinstance(me_j, dict):
             org_id = str(me_j.get("last_opened_org_id") or ((me_j.get("orgs") or [{}])[0].get("id") if me_j.get("orgs") else "") or "")
             if org_id:
@@ -546,7 +561,7 @@ def _poll_morphic(opener, vault: dict) -> tuple[str, dict | None]:
     h = {**base_h, "x-morphic-org-id": org_id}
     st, arr = _req_json(opener, "https://api.morphic.com/v1/credits", headers=h)
     if st in (401, 403):
-        return "auth_expired", None
+        return ("need_bg_refresh" if c_st != "auth_expired" else "auth_expired"), None
     if st != 200 or not isinstance(arr, list):
         return "transient_err", None
 
@@ -563,6 +578,15 @@ def _poll_morphic(opener, vault: dict) -> tuple[str, dict | None]:
 
 def _poll_higgsfield(opener, vault: dict) -> tuple[str, dict | None]:
     c_st, jwt = _mint_clerk_jwt(opener, "https://higgsfield.ai/_clerk/v1", "https://higgsfield.ai")
+    if c_st != "ok" or not jwt:
+        c_st2, jwt2 = _mint_clerk_jwt(opener, "https://clerk.higgsfield.ai/v1", "https://higgsfield.ai")
+        if c_st2 == "ok" and jwt2:
+            c_st, jwt = c_st2, jwt2
+    if (c_st != "ok" or not jwt):
+        saved_auth = str(((vault.get("capturedHeaders") or {}).get("higgsfield") or {}).get("authorization") or "").strip()
+        if saved_auth and (_jwt_remaining_sec(saved_auth) or 0) > 15:
+            jwt = saved_auth.replace("Bearer ", "").replace("bearer ", "").strip()
+            c_st = "ok"
     if c_st != "ok" or not jwt:
         return c_st, None
 
@@ -731,12 +755,13 @@ def sync_web_wallets_native(
                 pass
 
     # Only mark as `disconnected` if the platform WAS previously connected in EL fair and is now expired!
-    # Unconnected platforms simply show a quiet "1회 로그인" button in Tab 3 instead of nagging an error alert.
+    # Unconnected platforms simply show a quiet "1회 로그인" button instead of nagging an error alert.
     disconnected: list[str] = []
     for pid in set(explicit_expired + no_session_yet + need_bg_refresh):
         if pid not in updates and pid in prev_connected:
             disconnected.append(pid)
 
+    active_wv_connected = (prev_connected - set(disconnected)) | set(updates.keys())
     prev_connected.update(updates.keys())
     vault["wvConnectedPlatforms"] = sorted(prev_connected)
     vault["lastKeepAliveAt"] = int(time.time())
@@ -745,5 +770,5 @@ def sync_web_wallets_native(
     return {
         "updates": updates,
         "disconnected": sorted(set(disconnected)),
-        "connectedPlatforms": sorted(prev_connected),
+        "connectedPlatforms": sorted(active_wv_connected),
     }
